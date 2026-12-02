@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.2](https://github.com/jrjohn/arcana-windows/compare/v1.3.1...v1.3.2) (2026-12-02)
+
+
+### Bug Fixes
+
+* **deps:** update dependency microsoft.windows.sdk.buildtools to 10.0.28000.3231 ([#104](https://github.com/jrjohn/arcana-windows/issues/104)) ([67fe62b](https://github.com/jrjohn/arcana-windows/commit/67fe62b42adae26c68454b6f14816efecfdd1515))
+
 ## [1.3.1](https://github.com/jrjohn/arcana-windows/compare/v1.3.0...v1.3.1) (2026-11-29)
 
 
