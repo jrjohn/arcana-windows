@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.3](https://github.com/jrjohn/arcana-windows/compare/v1.3.2...v1.3.3) (2026-12-04)
+
+
+### Bug Fixes
+
+* **deps:** update dependency serilog to 4.4.2 ([#107](https://github.com/jrjohn/arcana-windows/issues/107)) ([7aa3ebc](https://github.com/jrjohn/arcana-windows/commit/7aa3ebc54edcbdd9f2832c8f86820affb2cce373))
+
 ## [1.3.2](https://github.com/jrjohn/arcana-windows/compare/v1.3.1...v1.3.2) (2026-12-02)
 
 
