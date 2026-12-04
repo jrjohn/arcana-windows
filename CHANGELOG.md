@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.4](https://github.com/jrjohn/arcana-windows/compare/v1.3.3...v1.3.4) (2026-12-04)
+
+
+### Bug Fixes
+
+* **deps:** update dependency serilog.sinks.file to v8 ([#106](https://github.com/jrjohn/arcana-windows/issues/106)) ([f1ad50b](https://github.com/jrjohn/arcana-windows/commit/f1ad50b265766621ad36a1e9a1482bdf9c9b4676))
+
 ## [1.3.3](https://github.com/jrjohn/arcana-windows/compare/v1.3.2...v1.3.3) (2026-12-04)
 
 
