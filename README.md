@@ -1066,7 +1066,7 @@ arcana-windows/                         # 125 C# source files, 8 projects
 | **MVVM** | CommunityToolkit.Mvvm | 8.4.2 |
 | **Database** | SQLite via EF Core | 10.0.15 |
 | **Validation** | FluentValidation | 12.2.0 |
-| **Logging** | Serilog | 4.4.1 |
+| **Logging** | Serilog | 4.4.2 |
 | **Testing** | xUnit | 2.9.3 |
 | **Assertions** | FluentAssertions | 8.11.0 |
 | **Mocking** | Moq | 4.21.0 |
