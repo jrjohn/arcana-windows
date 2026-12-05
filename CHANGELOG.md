@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.3.6](https://github.com/jrjohn/arcana-windows/compare/v1.3.5...v1.3.6) (2026-12-05)
+
+
+### Bug Fixes
+
+* **deps:** update dependency serilog.settings.configuration to 11.0.1 ([#111](https://github.com/jrjohn/arcana-windows/issues/111)) ([e72092d](https://github.com/jrjohn/arcana-windows/commit/e72092dfba4f94928fed5988e8de4a839488098d))
+* **deps:** update dependency serilog.sinks.console to 6.1.2 ([#113](https://github.com/jrjohn/arcana-windows/issues/113)) ([48b70be](https://github.com/jrjohn/arcana-windows/commit/48b70beb2a7658fc19bef8c29494d577149ca12a))
+
 ## [1.3.5](https://github.com/jrjohn/arcana-windows/compare/v1.3.4...v1.3.5) (2026-12-05)
 
 
