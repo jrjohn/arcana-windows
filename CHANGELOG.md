@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.5](https://github.com/jrjohn/arcana-windows/compare/v1.3.4...v1.3.5) (2026-12-05)
+
+
+### Bug Fixes
+
+* **deps:** update dependency serilog.extensions.logging to 11.0.1 ([#110](https://github.com/jrjohn/arcana-windows/issues/110)) ([17f9393](https://github.com/jrjohn/arcana-windows/commit/17f9393d7f814334a8e9839dd586b4ecc8d2d7bc))
+
 ## [1.3.4](https://github.com/jrjohn/arcana-windows/compare/v1.3.3...v1.3.4) (2026-12-04)
 
 
