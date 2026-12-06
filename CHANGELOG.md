@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.7](https://github.com/jrjohn/arcana-windows/compare/v1.3.6...v1.3.7) (2026-12-05)
+
+
+### Bug Fixes
+
+* **deps:** update dependency xunit.runner.visualstudio to 4.0.2 ([#115](https://github.com/jrjohn/arcana-windows/issues/115)) ([b1c647d](https://github.com/jrjohn/arcana-windows/commit/b1c647df029e569cdda391341729e3d651c001e1))
+
 ## [1.3.6](https://github.com/jrjohn/arcana-windows/compare/v1.3.5...v1.3.6) (2026-12-05)
 
 
