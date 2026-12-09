@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.3.8](https://github.com/jrjohn/arcana-windows/compare/v1.3.7...v1.3.8) (2026-12-09)
+
+
+### Bug Fixes
+
+* **deps:** update dependency microsoft.windowsappsdk to 2.7.2 ([#117](https://github.com/jrjohn/arcana-windows/issues/117)) ([601a3c9](https://github.com/jrjohn/arcana-windows/commit/601a3c903cd96faa765f5093a3fc0d52fb1311b9))
+* **deps:** update dotnet monorepo ([#118](https://github.com/jrjohn/arcana-windows/issues/118)) ([c3e8453](https://github.com/jrjohn/arcana-windows/commit/c3e84531fe0039053a33dfa751b1141b83f4f1eb))
+
 ## [1.3.7](https://github.com/jrjohn/arcana-windows/compare/v1.3.6...v1.3.7) (2026-12-05)
 
 
