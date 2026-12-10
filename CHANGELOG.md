@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.3.9](https://github.com/jrjohn/arcana-windows/compare/v1.3.8...v1.3.9) (2026-12-10)
+
+
+### Bug Fixes
+
+* **deps:** update dependency jrjohn/arcana-arch-qube to v0.7.0 ([#120](https://github.com/jrjohn/arcana-windows/issues/120)) ([b806183](https://github.com/jrjohn/arcana-windows/commit/b8061836774dc185d9862851b50c2801554f11ce))
+* **deps:** update dependency microsoft.net.test.sdk to 18.13.0 ([#121](https://github.com/jrjohn/arcana-windows/issues/121)) ([fe7149e](https://github.com/jrjohn/arcana-windows/commit/fe7149eedb09ece11e1d8e0f7ecb4921636e5b23))
+
 ## [1.3.8](https://github.com/jrjohn/arcana-windows/compare/v1.3.7...v1.3.8) (2026-12-09)
 
 
