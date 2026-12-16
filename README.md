@@ -122,9 +122,9 @@ This codebase demonstrates exceptional software engineering practices with a sop
 - ✅ **MVVM UDF Pattern** - Input/Output/Effect for predictable state management
 - ✅ **Type-Safe Navigation** - NavGraph with INavGraph abstraction for plugins
 - ✅ **18 Plugin Types** with assembly isolation and lifecycle management
-- ✅ **CRDT Sync Engine** with 5 conflict resolution strategies
+- 🧪 **CRDT Sync Engine** with 5 conflict resolution strategies (Experimental: CRDT library + tests exist, not yet wired into a running sync service)
 - ✅ **Enterprise Security** - PBKDF2-SHA256, RBAC, audit logging
-- ✅ **507 Passing Tests** with comprehensive integration coverage
+- ✅ **xUnit Test Suite** with unit and integration tests across 5 test projects
 - ✅ **Modern Stack** - .NET 10.0, C# 14, WinUI 3, EF Core 10
 
 ---
@@ -524,10 +524,10 @@ mindmap
       Account Lockout
       Audit Logging
       Permission System
-      OAuth2/LDAP/SAML
-      MFA Support
+      OAuth2/LDAP/SAML (Experimental)
+      MFA Support (Experimental)
     Sync Engine
-      CRDT Implementation
+      CRDT Implementation (Experimental)
       Vector Clocks
       LWW Register
       MV Register
@@ -554,7 +554,7 @@ mindmap
       Custom Colors
       Settings Persistence
     Testing
-      507 Unit Tests
+      xUnit Unit Tests
       xUnit Framework
       FluentAssertions
       Moq Mocking
@@ -743,14 +743,14 @@ flowchart TB
         Audit[Audit Log]
     end
 
-    subgraph ExternalAuth["External Authentication"]
+    subgraph ExternalAuth["External Authentication (Experimental)"]
         OAuth2[OAuth2/OIDC]
         LDAP[LDAP]
         SAML[SAML]
         SSO[SSO]
     end
 
-    subgraph MFA["Multi-Factor Auth"]
+    subgraph MFA["Multi-Factor Auth (Experimental)"]
         TOTP[TOTP]
         SMS[SMS]
         Email[Email]
@@ -812,13 +812,14 @@ flowchart TB
 | **Direct Permissions** | Grant/Deny | Per-user permission overrides |
 | **Audit Logging** | All auth events | Login, logout, password change, access denied |
 | **Password Rehash** | Automatic | Upgrades when algorithm parameters change |
-| **External Auth** | OAuth2/OIDC/LDAP/SAML | SSO support via plugin system |
-| **Multi-Factor Auth** | TOTP/SMS/Email | MFA with backup codes |
-| **Claims-Based** | ClaimsPrincipal | Flexible authorization model |
+| **External Auth** | OAuth2/OIDC/LDAP/SAML | Experimental: `IAuthenticationPlugin` contract only, no provider shipped |
+| **Multi-Factor Auth** | TOTP/SMS/Email | Experimental: `IMfaPlugin` contract only, no provider shipped |
 
 ---
 
 ## CRDT Sync System
+
+> **Experimental.** The CRDT types below (`VectorClock`, `LWWRegister`, `MVRegister`, `ConflictResolver`) are implemented and unit-tested in `Arcana.Sync/Crdt`, but no running service calls them yet, and `SyncService` has no concrete implementation registered.
 
 ```mermaid
 flowchart TB
@@ -970,10 +971,9 @@ flowchart TB
 
 | Feature | Implementation | Fields |
 |---------|---------------|--------|
-| **Soft Delete** | Query Filters | `IsDeleted`, `DeletedAt`, `DeletedBy` |
-| **Audit Trail** | SaveChanges Override | `CreatedAt`, `CreatedBy`, `ModifiedAt`, `ModifiedBy` |
-| **Sync Support** | ISyncable Interface | `SyncId`, `LastSyncAt`, `IsPendingSync` |
-| **Concurrency** | RowVersion | `RowVersion` (byte array) |
+| **Soft Delete** | Query Filters | `IsDeleted`, `DeletedAt` (set by `Repository.DeleteAsync`) |
+| **Audit Trail** | SaveChanges Override | `CreatedAt`, `ModifiedAt` (timestamps set automatically) |
+| **Sync Support** | Syncable Interface | `SyncId`, `LastSyncAt`, `IsPendingSync` |
 
 ### Domain Entities (12 Total)
 
