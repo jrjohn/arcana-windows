@@ -1,0 +1,165 @@
+# README claim -> wiring + tests ledger, checked by arch-qube rule `readme-claims` (#23).
+# Format: https://github.com/jrjohn/arcana-arch-qube docs/readme-claims.md
+# Each `wired` symbol is a concrete type / registration that non-test code really references;
+# `from` is the DI registration (or composition root) that must name it directly.
+version: 1
+claims:
+  # --- Key Implementation Highlights -------------------------------------------------------
+  - id: clean-architecture
+    readme: "Clean Architecture"
+    wired:
+      - symbol: OrderRepositoryImpl
+        from: src/Arcana.Infrastructure/DependencyInjection/ServiceCollectionExtensions.cs
+      - symbol: OrderServiceImpl
+        from: src/Arcana.Infrastructure/DependencyInjection/ServiceCollectionExtensions.cs
+    tests:
+      - tests/Arcana.Data.Tests/Repository/OrderRepositoryTests.cs
+      - tests/Arcana.Infrastructure.Tests/Services/OrderServiceTests.cs
+  - id: mvvm-udf
+    readme: "MVVM UDF Pattern"
+    wired:
+      - symbol: ReactiveViewModelBase
+        from: src/Arcana.App/ViewModels/Orders/OrderListViewModel.cs
+      - IViewModelInput
+      - IViewModelOutput
+      - IViewModelEffect
+    tests:
+      - tests/Arcana.Plugins.Tests/Mvvm/ReactiveViewModelBaseTests.cs
+      - tests/Arcana.Plugins.Tests/Mvvm/EffectSubjectTests.cs
+  - id: type-safe-navigation
+    readme: "Type-Safe Navigation"
+    wired:
+      - symbol: NavGraph
+        from: src/Arcana.App/App.xaml.cs
+      - symbol: INavGraph
+        from: src/Arcana.App/App.xaml.cs
+    tests:
+      - tests/Arcana.Plugins.Tests/Core/PluginContextTests.cs
+  - id: plugin-types
+    readme: "18 Plugin Types"
+    wired:
+      - PluginType
+      - symbol: PluginLoadContextManager
+        from: src/Arcana.Plugins/Core/PluginManager.cs
+    tests:
+      - tests/Arcana.Plugins.Tests/Core/PluginLoadContextTests.cs
+      - tests/Arcana.Plugins.Tests/Integration/PluginSystemIntegrationTests.cs
+  - id: crdt-sync-engine
+    readme: "CRDT Sync Engine"
+    # ConflictResolver / LWWRegister / MVRegister / VectorClock are only referenced inside
+    # src/Arcana.Sync/Crdt and tests; SyncService is an interface registered as its own
+    # implementation (no concrete class). README marks it Experimental until wired.
+    status: experimental
+    tests:
+      - tests/Arcana.Sync.Tests/Crdt/ConflictResolverTests.cs
+      - tests/Arcana.Sync.Tests/Integration/SyncConflictResolutionIntegrationTests.cs
+  - id: enterprise-security
+    readme: "Enterprise Security"
+    wired:
+      - symbol: PasswordHasherImpl
+        from: src/Arcana.Infrastructure/DependencyInjection/ServiceCollectionExtensions.cs
+      - symbol: AuthorizationServiceImpl
+        from: src/Arcana.Infrastructure/DependencyInjection/ServiceCollectionExtensions.cs
+      - symbol: AuthServiceImpl
+        from: src/Arcana.Infrastructure/DependencyInjection/ServiceCollectionExtensions.cs
+    tests:
+      - tests/Arcana.Infrastructure.Tests/Security/PasswordHasherTests.cs
+      - tests/Arcana.Infrastructure.Tests/Security/AuthorizationServiceTests.cs
+  # --- Security Features table ------------------------------------------------------------
+  - id: password-hashing
+    readme: "Password Hashing"
+    wired:
+      - symbol: PasswordHasherImpl
+        from: src/Arcana.Infrastructure/DependencyInjection/ServiceCollectionExtensions.cs
+    tests:
+      - tests/Arcana.Infrastructure.Tests/Security/PasswordHasherTests.cs
+  - id: account-lockout
+    readme: "Account Lockout"
+    wired:
+      - symbol: AuthServiceImpl
+        from: src/Arcana.Infrastructure/DependencyInjection/ServiceCollectionExtensions.cs
+    tests:
+      - AuthenticateAsync_FiveWrongPasswords_ShouldLockAccount
+      - AuthenticateAsync_ExpiredLock_ShouldSucceedWithCorrectPassword
+  - id: token-auth
+    readme: "Token Auth"
+    wired:
+      - symbol: TokenServiceImpl
+        from: src/Arcana.Infrastructure/DependencyInjection/ServiceCollectionExtensions.cs
+    tests:
+      - ValidateAccessToken_TamperedSignature_ShouldReturnInvalid
+      - RefreshTokenAsync_ValidRefreshToken_ShouldSucceed
+  - id: rbac
+    readme: "RBAC"
+    wired:
+      - symbol: AuthorizationServiceImpl
+        from: src/Arcana.Infrastructure/DependencyInjection/ServiceCollectionExtensions.cs
+      - RolePermission
+    tests:
+      - AuthorizeAsync_UserHasPermission_ShouldReturnSuccess
+      - AuthorizeAsync_UserLacksPermission_ShouldReturnFailure
+  - id: direct-permissions
+    readme: "Direct Permissions"
+    wired:
+      - symbol: UserPermission
+        from: src/Arcana.Data/Local/AppDbContext.cs
+    tests:
+      - GetUserPermissionsAsync_DirectUserPermission_Granted_IsIncluded
+      - GetUserPermissionsAsync_DirectUserPermission_Revoked_IsExcluded
+  - id: audit-logging
+    readme: "Audit Logging"
+    wired:
+      - symbol: AuditLog
+        from: src/Arcana.Data/Local/AppDbContext.cs
+      - AuditEventType
+    tests:
+      - AuthenticateAsync_WrongPassword_ShouldWriteAuditLog
+  - id: password-rehash
+    readme: "Password Rehash"
+    wired:
+      - symbol: PasswordHasherImpl
+        from: src/Arcana.Infrastructure/DependencyInjection/ServiceCollectionExtensions.cs
+    tests:
+      - AuthenticateAsync_OutdatedHash_ShouldRehashPassword
+      - NeedsRehash_ValidCurrentHash_ShouldReturnFalse
+  - id: external-auth
+    readme: "OAuth2/OIDC/LDAP/SAML"
+    # Only the IAuthenticationPlugin contract exists; no provider implements it.
+    status: experimental
+    tests: []
+  - id: mfa
+    readme: "TOTP/SMS/Email"
+    # Only the IMfaPlugin contract exists; no provider implements it.
+    status: experimental
+    tests: []
+
+  # --- Entity Features table --------------------------------------------------------------
+  - id: soft-delete
+    readme: "Soft Delete"
+    wired:
+      - symbol: SoftDeletable
+        from: src/Arcana.Domain/Entities/BaseEntity.cs
+    tests:
+      - DeleteAsync_ShouldSoftDelete
+      - DeleteAsync_ShouldSetDeletedAtAndHideFromQueries
+  - id: audit-trail
+    readme: "Audit Trail"
+    wired:
+      - symbol: AuditableEntity
+        from: src/Arcana.Data/Local/AppDbContext.cs
+    tests:
+      - AddAsync_ShouldSetCreatedAtAndMarkPendingSync
+      - UpdateAsync_ShouldSetModifiedAt
+  - id: sync-support
+    readme: "Sync Support"
+    wired:
+      - symbol: Syncable
+        from: src/Arcana.Data/Repository/Repository.cs
+    tests:
+      - AddAsync_ShouldSetCreatedAtAndMarkPendingSync
+
+non_features:
+  - readme: "Modern Stack"
+    reason: 技術堆疊陳述,不是功能;已對 csproj 核實(net10.0、LangVersion 14.0、Microsoft.WindowsAppSDK、Microsoft.EntityFrameworkCore 10.0.16)
+  - readme: "xUnit Test Suite"
+    reason: 測試套件陳述,不是產品功能;5 個測試專案(tests/Arcana.*.Tests)由 Jenkinsfile.dotnet「Unit Tests」(docker-compose.test.yml)與 Jenkinsfile.windows「Test」(dotnet test --settings tests.runsettings)每個分支/PR 都跑

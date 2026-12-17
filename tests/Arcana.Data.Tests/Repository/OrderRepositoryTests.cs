@@ -187,6 +187,61 @@ public class OrderRepositoryTests : IDisposable
         deleted!.IsDeleted.Should().BeTrue();
     }
 
+    [Fact]
+    public async Task AddAsync_ShouldSetCreatedAtAndMarkPendingSync()
+    {
+        // Arrange
+        var before = DateTime.UtcNow.AddSeconds(-1);
+        var newOrder = new Order
+        {
+            OrderNumber = "ORD20240103001",
+            OrderDate = DateTime.Today,
+            CustomerId = 1,
+            CustomerName = "Test Customer",
+            Status = OrderStatus.Draft
+        };
+
+        // Act
+        var result = await _repository.AddAsync(newOrder);
+
+        // Assert: audit timestamp set by AppDbContext.SaveChangesAsync, sync flag set by the repository
+        var saved = await _context.Orders.FirstAsync(o => o.Id == result.Id);
+        saved.CreatedAt.Should().BeOnOrAfter(before);
+        saved.IsPendingSync.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task UpdateAsync_ShouldSetModifiedAt()
+    {
+        // Arrange
+        var order = await _repository.GetByIdAsync(1);
+        order!.ModifiedAt.Should().BeNull();
+
+        // Act
+        order.CustomerName = "Renamed Customer";
+        await _repository.UpdateAsync(order);
+
+        // Assert
+        var updated = await _context.Orders.FirstAsync(o => o.Id == 1);
+        updated.ModifiedAt.Should().NotBeNull();
+    }
+
+    [Fact]
+    public async Task DeleteAsync_ShouldSetDeletedAtAndHideFromQueries()
+    {
+        // Arrange
+        var order = await _repository.GetByIdAsync(1);
+
+        // Act
+        await _repository.DeleteAsync(order!);
+
+        // Assert: the global query filter hides it, the row is still there
+        (await _context.Orders.AnyAsync(o => o.Id == 1)).Should().BeFalse();
+        var deleted = await _context.Orders.IgnoreQueryFilters().FirstAsync(o => o.Id == 1);
+        deleted.DeletedAt.Should().NotBeNull();
+        deleted.IsPendingSync.Should().BeTrue();
+    }
+
     public void Dispose()
     {
         _context.Dispose();

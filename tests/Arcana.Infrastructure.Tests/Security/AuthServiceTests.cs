@@ -127,6 +127,34 @@ public class AuthServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task AuthenticateAsync_OutdatedHash_ShouldRehashPassword()
+    {
+        var user = await CreateUserAsync(passwordHash: "old-hash");
+        _passwordHasherMock.Setup(p => p.VerifyPassword("password123", "old-hash")).Returns(true);
+        _passwordHasherMock.Setup(p => p.NeedsRehash("old-hash")).Returns(true);
+        _passwordHasherMock.Setup(p => p.HashPassword("password123")).Returns("new-hash");
+
+        var result = await _service.AuthenticateAsync("testuser", "password123");
+
+        result.IsSuccess.Should().BeTrue();
+        var updatedUser = await _context.Users.FindAsync(user.Id);
+        updatedUser!.PasswordHash.Should().Be("new-hash");
+    }
+
+    [Fact]
+    public async Task AuthenticateAsync_WrongPassword_ShouldWriteAuditLog()
+    {
+        var user = await CreateUserAsync();
+        _passwordHasherMock.Setup(p => p.VerifyPassword(It.IsAny<string>(), It.IsAny<string>())).Returns(false);
+
+        await _service.AuthenticateAsync("testuser", "wrong");
+
+        var audit = await _context.AuditLogs.SingleAsync(a => a.UserId == user.Id);
+        audit.EventType.Should().Be(AuditEventType.LoginFailed);
+        audit.IsSuccess.Should().BeFalse();
+    }
+
+    [Fact]
     public async Task AuthenticateAsync_UserNotFound_ShouldReturnFailure()
     {
         var result = await _service.AuthenticateAsync("nonexistent", "password");
