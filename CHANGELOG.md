@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.14](https://github.com/jrjohn/arcana-windows/compare/v1.3.13...v1.3.14) (2026-12-21)
+
+
+### Bug Fixes
+
+* **deps:** update dependency jrjohn/arcana-arch-qube to v0.7.6 ([#133](https://github.com/jrjohn/arcana-windows/issues/133)) ([48bc0d3](https://github.com/jrjohn/arcana-windows/commit/48bc0d3163032d10b3eb733caacb0b290d3de134))
+
 ## [1.3.13](https://github.com/jrjohn/arcana-windows/compare/v1.3.12...v1.3.13) (2026-12-21)
 
 
