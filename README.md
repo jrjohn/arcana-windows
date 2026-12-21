@@ -1068,7 +1068,7 @@ arcana-windows/                         # 125 C# source files, 8 projects
 | **Validation** | FluentValidation | 12.2.0 |
 | **Logging** | Serilog | 4.4.2 |
 | **Testing** | xUnit | 2.9.3 |
-| **Assertions** | FluentAssertions | 8.12.0 |
+| **Assertions** | FluentAssertions | 8.12.1 |
 | **Mocking** | Moq | 4.21.0 |
 
 ---
