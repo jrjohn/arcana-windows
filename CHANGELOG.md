@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.13](https://github.com/jrjohn/arcana-windows/compare/v1.3.12...v1.3.13) (2026-12-21)
+
+
+### Bug Fixes
+
+* **deps:** update dependency fluentassertions to 8.12.1 ([#131](https://github.com/jrjohn/arcana-windows/issues/131)) ([63016c9](https://github.com/jrjohn/arcana-windows/commit/63016c982cc685254700a85c6e54f7a9fc25e43a))
+
 ## [1.3.12](https://github.com/jrjohn/arcana-windows/compare/v1.3.11...v1.3.12) (2026-12-17)
 
 
