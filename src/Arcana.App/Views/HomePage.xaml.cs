@@ -34,18 +34,30 @@ public sealed partial class HomePage : Page
 
     private void ApplyLocalization()
     {
-        // Header
+        LocalizeHeader();
+        LocalizeQuickActions();
+        LocalizeDashboardCards();
+        LocalizeRecentOrders();
+        LocalizeSystemInfo();
+    }
+
+    private void LocalizeHeader()
+    {
         WelcomeText.Text = _localization.Get("home.welcome");
         SubtitleText.Text = _localization.Get("home.subtitle");
+    }
 
-        // Quick Actions
+    private void LocalizeQuickActions()
+    {
         QuickActionsTitle.Text = _localization.Get("home.quickActions");
         NewOrderText.Text = _localization.Get("home.newOrder");
         NewCustomerText.Text = _localization.Get("home.newCustomer");
         NewProductText.Text = _localization.Get("home.newProduct");
         ViewReportsText.Text = _localization.Get("home.viewReports");
+    }
 
-        // Dashboard Cards
+    private void LocalizeDashboardCards()
+    {
         TodayOrdersLabel.Text = _localization.Get("home.todayOrders");
         TodayOrdersUnit.Text = _localization.Get("unit.count");
         TodayRevenueLabel.Text = _localization.Get("home.todayRevenue");
@@ -54,13 +66,17 @@ public sealed partial class HomePage : Page
         PendingOrdersUnit.Text = _localization.Get("unit.count");
         TotalCustomersLabel.Text = _localization.Get("home.totalCustomers");
         TotalCustomersUnit.Text = _localization.Get("unit.people");
+    }
 
-        // Recent Orders
+    private void LocalizeRecentOrders()
+    {
         RecentOrdersTitle.Text = _localization.Get("home.recentOrders");
         ViewAllLink.Content = _localization.Get("home.viewAll");
         NoRecentOrdersText.Text = _localization.Get("home.noRecentOrders");
+    }
 
-        // System Info
+    private void LocalizeSystemInfo()
+    {
         SystemInfoTitle.Text = _localization.Get("home.systemInfo");
         VersionLabel.Text = _localization.Get("home.version");
         DatabaseLabel.Text = _localization.Get("home.database");
