@@ -110,6 +110,17 @@ public sealed partial class SettingsPage : Page
     private void InitializeThemeSelection()
     {
         // Select saved theme
+        SelectSavedTheme();
+
+        // Default to first item if not found
+        if (ThemeGridView.SelectedItem == null && ThemeItems.Count > 0)
+        {
+            ThemeGridView.SelectedIndex = 0;
+        }
+    }
+
+    private void SelectSavedTheme()
+    {
         var savedThemeId = _settingsService.ThemeId;
         for (int i = 0; i < ThemeItems.Count; i++)
         {
@@ -118,12 +129,6 @@ public sealed partial class SettingsPage : Page
                 ThemeGridView.SelectedIndex = i;
                 break;
             }
-        }
-
-        // Default to first item if not found
-        if (ThemeGridView.SelectedItem == null && ThemeItems.Count > 0)
-        {
-            ThemeGridView.SelectedIndex = 0;
         }
     }
 
@@ -144,19 +149,35 @@ public sealed partial class SettingsPage : Page
 
     private void UpdateLocalizedStrings()
     {
-        // Page title
-        PageTitle.Text = _localization.Get("settings.title");
+        LocalizePageTitle();
+        LocalizeAppearance();
+        LocalizeLanguageItems();
+        LocalizeSync();
+        LocalizeData();
+        LocalizeAbout();
+        LocalizeThemes();
+    }
 
-        // Appearance section
+    private void LocalizePageTitle()
+    {
+        PageTitle.Text = _localization.Get("settings.title");
+    }
+
+    private void LocalizeAppearance()
+    {
         AppearanceTitle.Text = _localization.Get("settings.appearance");
         ThemeLabel.Text = _localization.Get("settings.theme");
         LanguageComboBox.Header = _localization.Get("settings.language");
+    }
 
-        // Language items
+    private void LocalizeLanguageItems()
+    {
         LangZhTW.Content = "繁體中文";
         LangJaJP.Content = "日本語";
+    }
 
-        // Sync section
+    private void LocalizeSync()
+    {
         SyncTitle.Text = _localization.Get("settings.syncSettings");
         AutoSyncToggle.Header = _localization.Get("settings.autoSync");
         AutoSyncToggle.OnContent = _localization.Get("settings.on");
@@ -167,19 +188,25 @@ public sealed partial class SettingsPage : Page
         Freq30Min.Content = _localization.Get("settings.every30min");
         FreqHour.Content = _localization.Get("settings.everyHour");
         SyncNowButton.Content = _localization.Get("settings.syncNow");
+    }
 
-        // Data section
+    private void LocalizeData()
+    {
         DataTitle.Text = _localization.Get("settings.dataSettings");
         ExportButton.Content = _localization.Get("settings.export");
         ImportButton.Content = _localization.Get("settings.import");
         ClearCacheButton.Content = _localization.Get("settings.clearCache");
+    }
 
-        // About section
+    private void LocalizeAbout()
+    {
         AboutTitle.Text = _localization.Get("settings.about");
         AppName.Text = _localization.Get("settings.appName");
         AppVersion.Text = _localization.Get("settings.versionFormat", "1.0.0");
+    }
 
-        // Update theme display names
+    private void LocalizeThemes()
+    {
         for (int i = 0; i < ThemeItems.Count && i < _themeService.AvailableThemes.Count; i++)
         {
             ThemeItems[i].DisplayName = GetThemeDisplayName(_themeService.AvailableThemes[i]);
@@ -190,15 +217,7 @@ public sealed partial class SettingsPage : Page
         ThemeGridView.ItemsSource = ThemeItems;
 
         // Re-select the current theme
-        var savedThemeId = _settingsService.ThemeId;
-        for (int i = 0; i < ThemeItems.Count; i++)
-        {
-            if (ThemeItems[i].Id == savedThemeId)
-            {
-                ThemeGridView.SelectedIndex = i;
-                break;
-            }
-        }
+        SelectSavedTheme();
     }
 
     private void OnCultureChanged(object? sender, CultureChangedEventArgs e)
