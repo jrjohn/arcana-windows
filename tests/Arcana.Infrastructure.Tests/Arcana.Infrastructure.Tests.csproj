@@ -36,4 +36,8 @@
     <ProjectReference Include="..\..\src\Arcana.Core\Arcana.Core.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <EmbeddedResource Include="Startup\legacy-ensure-created.sql" LogicalName="legacy-ensure-created.sql" />
+  </ItemGroup>
+
 </Project>

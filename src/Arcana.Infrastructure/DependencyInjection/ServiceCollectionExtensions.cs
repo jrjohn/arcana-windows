@@ -3,6 +3,7 @@ using Arcana.Core.Security;
 using Arcana.Data.Dao;
 using Arcana.Data.Dao.Impl;
 using Arcana.Data.Local;
+using Arcana.Data.Local.Impl;
 using Arcana.Data.Repository;
 using Arcana.Data.Repository.Impl;
 using Arcana.Domain.Services;
@@ -11,12 +12,11 @@ using Arcana.Infrastructure.Platform;
 using Arcana.Infrastructure.Security;
 using Arcana.Infrastructure.Services.Impl;
 using Arcana.Infrastructure.Localization;
-using Arcana.Infrastructure.Settings;
 using Arcana.Plugins.Contracts;
 using Arcana.Plugins.Contracts.Manifest;
 using Arcana.Plugins.Core;
 using Arcana.Plugins.Services;
-using Arcana.Sync;
+using Arcana.Plugins.Services.Impl;
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -48,7 +48,7 @@ public static class ServiceCollectionExtensions
                 .ReadFrom.Configuration(configuration)
                 .Enrich.FromLogContext()
                 .WriteTo.File(
-                    Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Arcana", "logs", "app-.log"),
+                    Path.Combine(GetDataDirectory(configuration), "logs", "app-.log"),
                     rollingInterval: RollingInterval.Day,
                     retainedFileCountLimit: 7)
                 .CreateLogger();
@@ -71,9 +71,6 @@ public static class ServiceCollectionExtensions
         // Plugin services
         services.AddPluginServices();
 
-        // Sync services
-        services.AddSyncServices();
-
         return services;
     }
 
@@ -83,7 +80,6 @@ public static class ServiceCollectionExtensions
     public static IServiceCollection AddCoreServices(this IServiceCollection services)
     {
         services.AddSingleton<NetworkMonitor, NetworkMonitorImpl>();
-        services.AddSingleton<SettingsService, SettingsService>();
         services.AddSingleton<LocalizationService, LocalizationServiceImpl>();
 
         return services;
@@ -123,19 +119,21 @@ public static class ServiceCollectionExtensions
     public static IServiceCollection AddDataServices(this IServiceCollection services, IConfiguration configuration)
     {
         // Database context
-        var dbPath = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "Arcana",
-            "data",
-            "arcana.db");
+        var dbPath = Path.Combine(GetDataDirectory(configuration), "data", "arcana.db");
 
         // Ensure directory exists
         Directory.CreateDirectory(Path.GetDirectoryName(dbPath)!);
 
-        services.AddDbContext<AppDbContext>(options =>
+        // Registers the scoped AppDbContext too. A separate AddDbContext would make the options
+        // scoped, and the singleton factory could then not be created with scope validation on.
+        services.AddDbContextFactory<AppDbContext>(options =>
         {
             options.UseSqlite($"Data Source={dbPath}");
         });
+
+        // Start-up: migrations, then sample data for an empty database
+        services.AddScoped<DatabaseInitializer, DatabaseInitializerImpl>();
+        services.AddScoped<SampleDataSeeder, SampleDataSeederImpl>();
 
         // DAOs (EF Core access is isolated here)
         services.AddScoped<CustomerDao, CustomerDaoImpl>();
@@ -152,10 +150,6 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ProductRepository, ProductRepositoryImpl>();
 
         // Unit of Work
-        services.AddDbContextFactory<AppDbContext>(options =>
-        {
-            options.UseSqlite($"Data Source={dbPath}");
-        });
         services.AddScoped<UnitOfWork, UnitOfWorkImpl>();
         services.AddSingleton<UnitOfWorkFactory, UnitOfWorkFactoryImpl>();
 
@@ -190,6 +184,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<CommandService, CommandServiceImpl>();
         services.AddSingleton<IMenuRegistry, MenuRegistry>();
         services.AddSingleton<IViewRegistry, ViewRegistry>();
+        services.AddSingleton<DocumentManager, DocumentManagerImpl>();
 
         // Plugin health monitor
         services.AddSingleton<PluginHealthMonitor>();
@@ -231,12 +226,14 @@ public static class ServiceCollectionExtensions
     }
 
     /// <summary>
-    /// Adds sync services.
+    /// Folder for the database and the logs. "App:DataDirectory" overrides the per-user default,
+    /// which is what lets tests start the real container without touching the user's data.
     /// </summary>
-    public static IServiceCollection AddSyncServices(this IServiceCollection services)
+    private static string GetDataDirectory(IConfiguration configuration)
     {
-        services.AddSingleton<SyncService, SyncService>();
-
-        return services;
+        var configured = configuration["App:DataDirectory"];
+        return string.IsNullOrWhiteSpace(configured)
+            ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Arcana")
+            : Environment.ExpandEnvironmentVariables(configured);
     }
 }

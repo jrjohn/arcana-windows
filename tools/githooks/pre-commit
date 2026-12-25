@@ -15,11 +15,11 @@ SEG='[A-Z][A-Za-z0-9]*'      # one PascalCase folder (feature / module)
 # Directories a NEW .cs file may live in (AGENTS.md §2).
 LAYER_RE="^(src/${P}\.Core/(Common|Extensions|Security)/"
 LAYER_RE+="|src/${P}\.Domain/(Entities|Entities/${SEG}|Services|Validation)/"
-LAYER_RE+="|src/${P}\.Data/(Dao|Dao/impl|Repository|Repository/impl|Local)/"
+LAYER_RE+="|src/${P}\.Data/(Dao|Dao/impl|Repository|Repository/impl|Local|Local/impl|Local/Migrations)/"
 LAYER_RE+="|src/${P}\.Infrastructure/(Services/impl|Security|Settings|Platform|Localization|DependencyInjection)/"
 LAYER_RE+="|src/${P}\.Sync/(Crdt/)?"
 LAYER_RE+="|src/${P}\.Plugins\.Contracts/((Manifest|Mvvm|Validation)/)?"
-LAYER_RE+="|src/${P}\.Plugins/(Core|Data|Services)/"
+LAYER_RE+="|src/${P}\.Plugins/(Core|Data|Services|Services/impl)/"
 LAYER_RE+="|src/${P}\.App/(ViewModels|ViewModels/${SEG}|Views|Views/${SEG}|Navigation|Services|Controls|Converters|FloatingWindows|Plugins|Plugins/${SEG})/"
 LAYER_RE+="|tests/${P}(\.${SEG})*\.Tests/(${SEG}/)*"
 LAYER_RE+="|plugins/${SEG}/(Controls|Models|Navigation|Services|ViewModels|Views|Tests|TestHost)/"

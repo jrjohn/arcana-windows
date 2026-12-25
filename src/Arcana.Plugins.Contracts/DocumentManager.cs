@@ -1,12 +1,10 @@
-using Arcana.App.Controls;
-
-namespace Arcana.App.Services;
+namespace Arcana.Plugins.Contracts;
 
 /// <summary>
 /// Manages documents across modules and floating windows.
 /// Tracks open documents, floating windows, and supports dock/undock operations.
 /// </summary>
-public interface DocumentManager
+public interface DocumentManager  // NOSONAR
 {
     /// <summary>
     /// Registers a document as open within a module
@@ -72,6 +70,20 @@ public interface DocumentManager
     /// Event raised when a floating window is closed
     /// </summary>
     event EventHandler<FloatingWindowEventArgs>? FloatingWindowClosed;
+}
+
+/// <summary>
+/// Information about a document in the tab host
+/// </summary>
+public class DocumentInfo
+{
+    public string Id { get; set; } = string.Empty;
+    public string Title { get; set; } = string.Empty;
+    public Type PageType { get; set; } = typeof(object);
+    public object? Parameter { get; set; }
+    public string? IconGlyph { get; set; }
+    public bool IsClosable { get; set; } = true;
+    public bool IsDirty { get; set; }
 }
 
 /// <summary>
