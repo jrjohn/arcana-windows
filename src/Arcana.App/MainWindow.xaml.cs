@@ -3,7 +3,6 @@ using Arcana.App.Services;
 using Arcana.App.Views;
 using Arcana.Core.Common;
 using Arcana.Plugins.Contracts;
-using Arcana.Sync;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -17,7 +16,6 @@ public sealed partial class MainWindow : Window
 {
     private readonly INavigationService _navigationService;
     private readonly NetworkMonitor _networkMonitor;
-    private readonly SyncService _syncService;
     private readonly IMenuRegistry _menuRegistry;
     private readonly CommandService _commandService;
     private readonly LocalizationService _localization;
@@ -36,7 +34,6 @@ public sealed partial class MainWindow : Window
         // Get services
         _navigationService = App.Services.GetRequiredService<INavigationService>();
         _networkMonitor = App.Services.GetRequiredService<NetworkMonitor>();
-        _syncService = App.Services.GetRequiredService<SyncService>();
         _menuRegistry = App.Services.GetRequiredService<IMenuRegistry>();
         _commandService = App.Services.GetRequiredService<CommandService>();
         _localization = App.Services.GetRequiredService<LocalizationService>();
@@ -45,7 +42,6 @@ public sealed partial class MainWindow : Window
 
         // Setup event handlers
         _networkMonitor.StatusChanged += OnNetworkStatusChanged;
-        _syncService.StateChanged += OnSyncStateChanged;
         _menuRegistry.MenusChanged += OnMenusChanged;
         _localization.CultureChanged += OnCultureChanged;
         _themeService.ThemeChanged += OnThemeChanged;
@@ -60,7 +56,6 @@ public sealed partial class MainWindow : Window
         // Initialize
         UpdateWindowTitle();
         UpdateNetworkStatus();
-        UpdateSyncStatus();
         UpdateClock();
         BuildMenuBar();
         BuildQuickActionsMenu();
@@ -185,7 +180,6 @@ public sealed partial class MainWindow : Window
         {
             UpdateWindowTitle();
             UpdateNetworkStatus();
-            UpdateSyncStatus();
             BuildMenuBar();
             BuildQuickActionsMenu();
             BuildFunctionTree();
@@ -783,32 +777,11 @@ public sealed partial class MainWindow : Window
         DispatcherQueue.TryEnqueue(() => UpdateNetworkStatus());
     }
 
-    private void OnSyncStateChanged(object? sender, SyncStateChangedEventArgs e)
-    {
-        DispatcherQueue.TryEnqueue(() => UpdateSyncStatus());
-    }
-
     private void UpdateNetworkStatus()
     {
         var isOnline = _networkMonitor.IsOnline;
         NetworkStatus.Text = isOnline ? _localization.Get("status.online") : _localization.Get("status.offline");
         NetworkIcon.Glyph = isOnline ? "\uE701" : "\uEB5E";
-    }
-
-    private void UpdateSyncStatus()
-    {
-        var state = _syncService.State;
-        SyncStatus.Text = state switch
-        {
-            SyncState.Idle => _localization.Get("status.synced"),
-            SyncState.Syncing => _localization.Get("status.syncing"),
-            SyncState.Error => _localization.Get("status.syncError"),
-            SyncState.Offline => _localization.Get("status.offline"),
-            _ => "Unknown"
-        };
-
-        SyncBadge.Value = _syncService.PendingCount;
-        SyncBadge.Visibility = _syncService.PendingCount > 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private void UpdateClock()

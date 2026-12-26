@@ -323,20 +323,6 @@ public sealed partial class DocumentTabHost : UserControl
 }
 
 /// <summary>
-/// Information about a document in the tab host
-/// </summary>
-public class DocumentInfo
-{
-    public string Id { get; set; } = string.Empty;
-    public string Title { get; set; } = string.Empty;
-    public Type PageType { get; set; } = typeof(Page);
-    public object? Parameter { get; set; }
-    public string? IconGlyph { get; set; }
-    public bool IsClosable { get; set; } = true;
-    public bool IsDirty { get; set; }
-}
-
-/// <summary>
 /// Event args for document events
 /// </summary>
 public class DocumentEventArgs : EventArgs

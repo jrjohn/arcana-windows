@@ -122,6 +122,7 @@ This codebase demonstrates exceptional software engineering practices with a sop
 - ✅ **MVVM UDF Pattern** - Input/Output/Effect for predictable state management
 - ✅ **Type-Safe Navigation** - NavGraph with INavGraph abstraction for plugins
 - ✅ **18 Plugin Types** with assembly isolation and lifecycle management
+- ✅ **Durable Local Database** - SQLite upgraded in place with EF Core migrations; start-up never deletes it
 - 🧪 **CRDT Sync Engine** with 5 conflict resolution strategies (Experimental: CRDT library + tests exist, not yet wired into a running sync service)
 - ✅ **Enterprise Security** - PBKDF2-SHA256, RBAC, audit logging
 - ✅ **xUnit Test Suite** with unit and integration tests across 5 test projects
@@ -142,7 +143,7 @@ This codebase demonstrates exceptional software engineering practices with a sop
 | **Data Patterns** | 9.0/10 | A | Repository + UoW, soft-delete, audit trails, query filters, sync marking |
 | **Testing** | 9.5/10 | A+ | 507 tests, xUnit + FluentAssertions, integration tests, comprehensive coverage |
 | **Modern Stack** | 9.0/10 | A | .NET 10.0, C# 14, WinUI 3, EF Core 10, latest tooling |
-| **Resilience** | 8.5/10 | A- | Offline-first design, conflict resolution, pending sync queue |
+| **Resilience** | 8.5/10 | A- | Works on a local database without a network; data survives restarts and upgrades. Nothing is synchronized yet |
 | **Scalability** | 7.5/10 | B+ | Local-first architecture, sync server pending implementation |
 | **Documentation** | 8.5/10 | A- | XML docs, code examples, architecture diagrams, clear structure |
 
@@ -293,7 +294,7 @@ Authentication Flow:
                      ▼ │
 ┌──────────────────────────────────────────┐
 │          Infrastructure Layer            │
-│    (DI, Security, Settings, Platform)    │
+│  (DI, Security, Localization, Platform)  │
 └────────────────────┬─────────────────────┘
                      │ ▲
                      ▼ │
@@ -318,12 +319,12 @@ Authentication Flow:
 | **Plugin System** | 18 plugin types with full lifecycle management | Extreme extensibility, third-party ecosystem ready |
 | **MVVM UDF** | Input/Output/Effect pattern with EffectSubject | Predictable state, easy testing, clear data flow |
 | **Navigation** | Type-safe NavGraph with plugin INavGraph abstraction | No magic strings, IDE autocomplete, compile-time safety |
-| **Offline-First** | CRDT-based sync with vector clocks | Works without internet, seamless sync when online |
+| **Offline-First** | Local SQLite database, no server needed | Works without internet; synchronization is not implemented yet |
 | **Security** | PBKDF2-SHA256, RBAC, lockout, audit trails | Enterprise-grade authentication and authorization |
 | **Architecture** | Clean Architecture with strict boundaries | Maintainable, testable, scalable codebase |
 | **Type Safety** | C# 14 with nullable reference types | Reduced null-related bugs, better IDE support |
 | **Testing** | 507 tests with integration coverage | High confidence in refactoring, regression prevention |
-| **Conflict Resolution** | 5 strategies including field-level merge | Handles complex multi-device sync scenarios |
+| **Conflict Resolution** | 5 strategies including field-level merge (library only) | Ready for a future sync service; not used by the application |
 | **Modern UI** | WinUI 3 with 9 themes and i18n | Native Windows experience, customizable |
 | **Data Patterns** | Repository + UoW + soft-delete + audit | Consistent data access, full traceability |
 
@@ -334,7 +335,7 @@ Authentication Flow:
 | Area | Gap | Recommendation |
 |------|-----|----------------|
 | **Sync Server** | Not implemented yet | Implement REST/gRPC sync server for multi-device |
-| **Real-time Sync** | Polling-based, no push notifications | Add SignalR/WebSocket for real-time updates |
+| **Real-time Sync** | No synchronization runs at all, by polling or push | Add SignalR/WebSocket for real-time updates |
 | **Plugin Marketplace** | No discovery/installation UI | Build plugin repository and installer |
 | **Error Recovery** | Limited retry mechanisms | Add Polly for transient fault handling |
 | **Caching** | No query result caching | Implement IMemoryCache for frequent queries |
@@ -353,8 +354,8 @@ Authentication Flow:
 | Plugin Architecture | ✅ 18 types, assembly isolation | ❌ Usually monolithic |
 | MVVM Pattern | ✅ UDF (Input/Output/Effect) | ⚠️ Basic MVVM |
 | Navigation | ✅ Type-safe NavGraph | ❌ String-based routing |
-| Offline Support | ✅ CRDT-based sync | ⚠️ Basic local storage |
-| Conflict Resolution | ✅ 5 strategies | ❌ Last-write-wins only |
+| Offline Support | ✅ Local database; 🧪 CRDT library not wired | ⚠️ Basic local storage |
+| Conflict Resolution | 🧪 5 strategies, library only | ❌ Last-write-wins only |
 | Security | ✅ PBKDF2 + RBAC + Audit | ⚠️ Basic auth |
 | Test Coverage | ✅ 507 tests | ⚠️ ~50-100 tests |
 | Clean Architecture | ✅ Strict layers | ⚠️ Mixed concerns |
@@ -418,7 +419,6 @@ flowchart TB
     subgraph Infrastructure["Infrastructure Layer (13 files)"]
         DI[DependencyInjection<br/>ServiceCollection]
         Security[6 Security Services<br/>Auth, Token, Password]
-        Settings[Settings & Config]
     end
 
     subgraph PluginSystem["Plugin System (38 files)"]
@@ -457,7 +457,6 @@ flowchart TB
     Plugins --> Runtime
 
     DI --> Security
-    DI --> Settings
     DI --> Runtime
 
     Runtime --> Contracts
@@ -478,8 +477,7 @@ flowchart TB
     CRDT --> Conflict
     CRDT --> Queue
     Queue --> SQLite
-
-    Settings --> Logs
+    DI --> Logs
 ```
 
 ---
@@ -581,8 +579,8 @@ mindmap
 │  ┌─────────────────────────────────────────────────────────────────────────┐│
 │  │                      Arcana.Infrastructure                              ││
 │  │  ┌──────────────┐ ┌──────────────┐ ┌──────────────┐ ┌──────────────┐   ││
-│  │  │  DI Setup    │ │  Security    │ │  Settings    │ │  Platform    │   ││
-│  │  │  (Services)  │ │  (Auth)      │ │  (Config)    │ │  (Network)   │   ││
+│  │  │  DI Setup    │ │  Security    │ │ Localization │ │  Platform    │   ││
+│  │  │  (Services)  │ │  (Auth)      │ │  (i18n)      │ │  (Network)   │   ││
 │  │  └──────────────┘ └──────────────┘ └──────────────┘ └──────────────┘   ││
 │  └─────────────────────────────────────────────────────────────────────────┘│
 ├─────────────────────────────────────────────────────────────────────────────┤
@@ -819,7 +817,7 @@ flowchart TB
 
 ## CRDT Sync System
 
-> **Experimental.** The CRDT types below (`VectorClock`, `LWWRegister`, `MVRegister`, `ConflictResolver`) are implemented and unit-tested in `Arcana.Sync/Crdt`, but no running service calls them yet, and `SyncService` has no concrete implementation registered.
+> **Experimental.** The CRDT types below (`VectorClock`, `LWWRegister`, `MVRegister`, `ConflictResolver`) are implemented and unit-tested in `Arcana.Sync/Crdt`, but no running service calls them. `SyncService` is an interface without an implementation and is not registered. The "Sync Status" menu entry, the "Last Sync" time on the home page and the sync settings are placeholders. Changes are only marked `IsPendingSync` in the local database.
 
 ```mermaid
 flowchart TB
@@ -1010,12 +1008,13 @@ arcana-windows/                         # 125 C# source files, 8 projects
 │   │   └── Validation/                 # FluentValidation rules
 │   │
 │   ├── Arcana.Data/                    # 7 files - Data access layer
-│   │   ├── Local/                      # AppDbContext (13 DbSets)
+│   │   ├── Local/                      # AppDbContext (13 DbSets), DatabaseInitializer, sample data
+│   │   │   └── Migrations/             # EF Core migrations
 │   │   └── Repository/                 # Repository + UoW (6 types)
 │   │
 │   ├── Arcana.Sync/                    # 7 files - Sync engine
 │   │   ├── Crdt/                       # 5 CRDT types
-│   │   └── Services/                   # SyncService
+│   │   └── SyncService.cs              # Interface only, no implementation yet
 │   │
 │   ├── Arcana.Plugins.Contracts/       # 16 files - Plugin interfaces
 │   │   ├── *.cs                        # 17 plugin interfaces
@@ -1395,7 +1394,7 @@ var result = resolver.Resolve(
 | **Customer Management** | Customer master data, credit limits |
 | **Product Management** | Product catalog with categories |
 | **Plugin Manager** | Install, activate, configure plugins |
-| **Settings** | Theme selection, language settings, sync configuration |
+| **Settings** | Theme selection, language settings (the sync options are saved but nothing uses them yet) |
 | **User Management** | Users, roles, permissions |
 
 ---
@@ -1518,12 +1517,14 @@ The application includes 9 built-in themes with support for custom color schemes
       "RefreshTokenLifetime": "7.00:00:00"
     }
   },
-  "Sync": {
-    "AutoSyncInterval": 300,
-    "RetryAttempts": 3
+  "App": {
+    "DataDirectory": "D:\\ArcanaData"
   }
 }
 ```
+
+`App:DataDirectory` is optional. It moves the database and the logs; environment variables such as
+`%ProgramData%` are expanded. Without it both live under `%LocalAppData%/Arcana`.
 
 ### Data Locations
 
@@ -1533,6 +1534,29 @@ The application includes 9 built-in themes with support for custom color schemes
 | **Settings** | `%LocalAppData%/Arcana/settings.json` |
 | **Logs** | `%LocalAppData%/Arcana/logs/app-*.log` |
 | **Plugins** | `{AppDir}/plugins/` |
+
+### Database Start-up and Upgrades
+
+`DatabaseInitializer` runs on every start, before any window opens. It never deletes the database.
+
+| Database file | What happens |
+|---------------|--------------|
+| None, or without tables | All migrations run, then the sample data is added |
+| From this version | Nothing changes |
+| From an older version with migration history | The pending migrations run |
+| From a version that used `EnsureCreated` (1.3.15 and earlier) | Its tables and columns are checked against the first migration, that migration is recorded as applied, and the rows stay |
+| Unknown structure, damaged, or a migration fails | The application shows the reason and the file path, and does not start. The rows are as they were before the start |
+
+- Sample data is only added when every table is empty. Rows the user deleted in the application are soft-deleted, so they still count.
+- Before migrating a database that has data, a copy (`arcana.db.<time>.bak`) is made next to it. It is put back if a migration fails, and removed afterwards.
+- `arcana.db.lock` stops two copies of the application from upgrading the file at the same time.
+
+After changing an entity or `AppDbContext`, add a migration. A test fails until you do:
+
+```bash
+dotnet tool restore
+dotnet ef migrations add <Name> --project src/Arcana.Data -o Local/Migrations
+```
 
 ---
 

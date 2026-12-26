@@ -82,11 +82,7 @@
                         <FontIcon Glyph="&#xEA86;"/>
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
-                <NavigationViewItem x:Name="NavSync" Icon="Sync" Tag="SyncPage">
-                    <NavigationViewItem.InfoBadge>
-                        <InfoBadge x:Name="SyncBadge" Value="0"/>
-                    </NavigationViewItem.InfoBadge>
-                </NavigationViewItem>
+                <NavigationViewItem x:Name="NavSync" Icon="Sync" Tag="SyncPage"/>
             </NavigationView.FooterMenuItems>
 
             <!-- Tab View for MDI -->
@@ -126,7 +122,6 @@
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="Auto"/>
                 <ColumnDefinition Width="Auto"/>
-                <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
 
             <TextBlock x:Name="StatusMessage"
@@ -139,12 +134,7 @@
                 <TextBlock x:Name="NetworkStatus" Style="{StaticResource CaptionTextBlockStyle}" VerticalAlignment="Center"/>
             </StackPanel>
 
-            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" Margin="8,0">
-                <FontIcon Glyph="&#xE895;" FontSize="12"/>
-                <TextBlock x:Name="SyncStatus" Style="{StaticResource CaptionTextBlockStyle}" VerticalAlignment="Center"/>
-            </StackPanel>
-
-            <TextBlock Grid.Column="3"
+            <TextBlock Grid.Column="2"
                       x:Name="CurrentTime"
                       Style="{StaticResource CaptionTextBlockStyle}"
                       VerticalAlignment="Center"

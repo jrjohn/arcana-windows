@@ -37,14 +37,14 @@ DAO → `AppDbContext` (EF Core + SQLite, local-first).
 
 | Layer | Project / folders | Contains | May depend on (csproj references) |
 |---|---|---|---|
-| Presentation | `Arcana.App/Views/`, `ViewModels/` (`ViewModels/<Feature>/`), `Navigation/`, `Plugins/` (+ `Plugins/<Module>/locales`), `Controls/`, `Converters/`, `FloatingWindows/`, `Services/` (UI-only: theme, settings, documents) | WinUI 3 pages (XAML + thin code-behind), ViewModels extending `ReactiveViewModelBase` with `In` / `Out` / `Fx`, `NavGraph` routes, built-in module plugins | Core, Domain (entities + service **interfaces**), Plugins.Contracts; Infrastructure only from `App.xaml.cs` |
-| App composition root | `Arcana.App/App.xaml.cs` | `AddArcanaServices(...)`, ViewModel / UI-service registration, built-in plugin registration, seed data | everything |
+| Presentation | `Arcana.App/Views/`, `ViewModels/` (`ViewModels/<Feature>/`), `Navigation/`, `Plugins/` (+ `Plugins/<Module>/locales`), `Controls/`, `Converters/`, `FloatingWindows/`, `Services/` (UI-only: theme, settings, start-up errors) | WinUI 3 pages (XAML + thin code-behind), ViewModels extending `ReactiveViewModelBase` with `In` / `Out` / `Fx`, `NavGraph` routes, built-in module plugins | Core, Domain (entities + service **interfaces**), Plugins.Contracts; Infrastructure only from `App.xaml.cs` |
+| App composition root | `Arcana.App/App.xaml.cs` | `AddArcanaServices(...)`, ViewModel / UI-service registration, built-in plugin registration, start-up order | everything |
 | Domain | `Arcana.Domain/Entities/` (+ `Entities/Identity/`), `Services/`, `Validation/` | entities (`BaseEntity`: audit, soft delete, sync), service **interfaces** (`CustomerService`), FluentValidation validators | Core |
-| Infrastructure | `Arcana.Infrastructure/Services/impl/`, `Security/`, `Settings/`, `Platform/`, `Localization/`, `DependencyInjection/` | service implementations (`CustomerServiceImpl`), auth / tokens / password hashing, localization, network monitor; `DependencyInjection/ServiceCollectionExtensions.cs` is the DI composition root | Core, Domain, Data, Sync, Plugins, Plugins.Contracts |
-| Data | `Arcana.Data/Repository/` + `Repository/impl/`, `Dao/` + `Dao/impl/`, `Local/` | repository interfaces + `RepositoryImpl<T>` / `XRepositoryImpl`, DAO interfaces + `XDaoImpl` (the only place with LINQ-to-EF queries), `AppDbContext` | Core, Domain |
+| Infrastructure | `Arcana.Infrastructure/Services/impl/`, `Security/`, `Platform/`, `Localization/`, `DependencyInjection/` | service implementations (`CustomerServiceImpl`), auth / tokens / password hashing, localization, network monitor; `DependencyInjection/ServiceCollectionExtensions.cs` is the DI composition root | Core, Domain, Data, Sync, Plugins, Plugins.Contracts |
+| Data | `Arcana.Data/Repository/` + `Repository/impl/`, `Dao/` + `Dao/impl/`, `Local/` + `Local/impl/`, `Local/Migrations/` | repository interfaces + `RepositoryImpl<T>` / `XRepositoryImpl`, DAO interfaces + `XDaoImpl` (the only place with LINQ-to-EF queries), `AppDbContext`, `DatabaseInitializer` (start-up migrations), `SampleDataSeeder`, EF Core migrations | Core, Domain |
 | Core | `Arcana.Core/Common/`, `Extensions/`, `Security/` | `Result<T>`, `AppError`, `PagedResult` / `PageRequest`, generic `Repository<T>` / `UnitOfWork` interfaces, extensions | nothing |
 | Sync | `Arcana.Sync/` (+ `Crdt/`) | offline sync service, CRDT registers / vector clocks / conflict resolution | Core, Data |
-| Plugin runtime | `Arcana.Plugins/Core/`, `Data/`, `Services/` | plugin loading, manifests, menu / view / command registries, message bus | Plugins.Contracts |
+| Plugin runtime | `Arcana.Plugins/Core/`, `Data/`, `Services/` + `Services/impl/` | plugin loading, manifests, menu / view / command / document registries, message bus | Plugins.Contracts |
 | Plugin SDK | `Arcana.Plugins.Contracts/` (+ `Manifest/`, `Mvvm/`, `Validation/`) | plugin interfaces, `LocalizationService`, `ReactiveViewModelBase`, `EffectSubject` | nothing |
 | External plugins | `plugins/<Module>/` (`Views/`, `ViewModels/`, `Models/`, `Services/`, `Navigation/`, `Controls/`, `Tests/`, `TestHost/`, `<Module>Plugin.cs`) | separately built plugin assemblies (FlowChart is the reference) | Plugins.Contracts |
 | Tests | `tests/Arcana.<Project>.Tests/<Folder>/` | xUnit + FluentAssertions + Moq, EF Core InMemory | the project under test |
@@ -65,6 +65,7 @@ Windows; every other project targets `net10.0` and builds anywhere.
 | R6 | Navigation goes through `NavGraph` (`Routes.*` constants + `To<X>()` methods), not page-name strings in ViewModels. | arch-qube "Type-Safe NavGraph" |
 | R7 | No new `.cs` file outside the layer folders of §2 (no new files at a project root). | pre-commit hook |
 | R8 | Every new service impl, repository and validator gets tests mirroring `CustomerServiceTests` (Moq), `OrderRepositoryTests` (EF InMemory) and `CustomerValidatorTests`. | arch-qube "Test Coverage Threshold"; Jenkins "Unit Tests" + SonarQube quality gate |
+| R9 | Never delete or recreate the database. Every model change ships an EF Core migration: `dotnet tool restore && dotnet ef migrations add <Name> --project src/Arcana.Data -o Local/Migrations` (`tools/new-feature.sh` does not create it). Never edit a released migration. | `DatabaseStartupTests.Migrations_ShouldMatchTheModel` in "Unit Tests" |
 
 ## 4. Architecture check (arch-qube)
 

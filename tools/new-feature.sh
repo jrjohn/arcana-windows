@@ -822,4 +822,5 @@ grep -qF "To${NAME}List()" "$NAV" || die "NavGraph method not added"
 grep -qF "\"${NAME}ListPage\" => typeof(${NAME}ListPage)" "$MAINWIN" || die "MainWindow page map not added"
 
 echo "new-feature: $NAME slice created (${#FILES[@]} files) and wired (AppDbContext, DI, App.xaml.cs, NavGraph, MainWindow, strings)."
-echo "next: translate \"${KEY}.list\" in $STRINGS/{zh-TW,ja-JP}.json, add a menu entry via a plugin if needed (see Plugins/CustomerModulePlugin.cs), then tools/arch-check.sh"
+echo "next: dotnet tool restore && dotnet ef migrations add Add$NAME --project src/$P.Data -o Local/Migrations   (without it the table is missing and Migrations_ShouldMatchTheModel fails)"
+echo "then: translate \"${KEY}.list\" in $STRINGS/{zh-TW,ja-JP}.json, add a menu entry via a plugin if needed (see Plugins/CustomerModulePlugin.cs), then tools/arch-check.sh"
