@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.16](https://github.com/jrjohn/arcana-windows/compare/v1.3.15...v1.3.16) (2026-12-26)
+
+
+### Bug Fixes
+
+* start the app again and keep the user's data across starts ([#138](https://github.com/jrjohn/arcana-windows/issues/138)) ([d90afbb](https://github.com/jrjohn/arcana-windows/commit/d90afbb80a8aee4590463d8d146548ca3c327b7f))
+
 ## [1.3.15](https://github.com/jrjohn/arcana-windows/compare/v1.3.14...v1.3.15) (2026-12-22)
 
 
