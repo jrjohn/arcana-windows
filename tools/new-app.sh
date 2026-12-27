@@ -34,10 +34,6 @@ git -C "$ROOT" archive HEAD | tar -x -C "$DEST"
 SRC_SHA="$(git -C "$ROOT" rev-parse --short HEAD)"
 cd "$DEST"
 
-# Prebuilt plugin package (a DLL + zip built from the template) carries the template's assembly
-# name inside a binary; the product rebuilds it with plugins/FlowChartModule/build.ps1.
-rm -rf plugins/FlowChartModule/package plugins/FlowChartModule/*.zip
-
 # ---- Product identity. Every place the template name is load-bearing:
 #  1. Solution prefix `Arcana` = project / assembly names (Arcana.App.csproj …), RootNamespace and
 #     every `namespace Arcana.*` / `using Arcana.*`, XAML x:Class / using: namespaces, the sln.
@@ -46,18 +42,19 @@ rm -rf plugins/FlowChartModule/package plugins/FlowChartModule/*.zip
 #  3. The LocalApplicationData folder ("Arcana/data/arcana.db", logs) — two products must not
 #     share one database. Lower-case `arcana.db` is renamed too.
 #  4. Jenkins APP_NAME `arcana-windows` / `dotnet-app`, the image name, Sonar key `dotnet-app` /
-#     name `Dotnet App`, and the per-host arch-qube container names.
+#     name `Dotnet App`, and the per-host arch-qube / safe-qube container names.
 # Not renamed on purpose: arcana.boo (registry / arch-qube image host), lower-case plugin ids
 # (`arcana.module.customer` — stable plugin contract ids), the skill name
 # arcana-windows-developer-skill. tools/ is excluded: these scripts are generic (they detect the
 # prefix from src/*.Domain) and must keep working in the product.
 GUID="$(uuidgen 2>/dev/null || perl -e 'printf "%04x%04x-%04x-%04x-%04x-%04x%04x%04x", map { int rand 65536 } 1..8')"
 GUID="$(printf '%s' "$GUID" | tr 'A-Z' 'a-z')"
-TEXT_FILES="$(grep -rIlE -e 'Arcana' -e 'arcana-windows' -e 'dotnet-app' -e 'Dotnet App' -e 'arcana\.db' -e 'arcana-arch-qube-' . --exclude-dir=.git --exclude-dir=tools --exclude=CHANGELOG.md || true)"
+TEXT_FILES="$(grep -rIlE -e 'Arcana' -e 'arcana-windows' -e 'dotnet-app' -e 'Dotnet App' -e 'arcana\.db' -e 'arcana-arch-qube-' -e 'arcana-safe-qube-' . --exclude-dir=.git --exclude-dir=tools --exclude=CHANGELOG.md || true)"
 [ -n "$TEXT_FILES" ] && printf '%s\n' "$TEXT_FILES" | while IFS= read -r f; do
     N="$NAME" K="$KEBAB" G="$GUID" perl -pi -e '
         s/arcana-arch-qube-windows-/$ENV{K}-arch-qube-windows-/g;
         s/arcana-arch-qube-dotnet-/$ENV{K}-arch-qube-dotnet-/g;
+        s/arcana-safe-qube-windows-/$ENV{K}-safe-qube-windows-/g;
         s/\barcana-windows(?!-developer-skill)\b/$ENV{K}/g;
         s/\bdotnet-app\b/$ENV{K}/g;
         s/Dotnet App/$ENV{N}/g;

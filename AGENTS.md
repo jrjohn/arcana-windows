@@ -126,8 +126,11 @@ dotnet test -c Release -p:Platform=x64 --settings tests.runsettings
 ```
 
 There is no lint stage; the compiler (nullable enabled) is the static check. CI also runs the
-SonarQube quality gate, which you cannot run locally. On macOS / Linux you cannot compile
-`Arcana.App`: say so in your summary — do not claim the WinUI build passed.
+SonarQube quality gate, which you cannot run locally, and the safe-qube security scan
+(`Jenkinsfile.windows` "Safe Qube", version in `tools/safe-qube.version`); a critical finding
+fails the build. The scan reads the packages from each project's `packages.lock.json`:
+`dotnet restore` updates it, commit it together with a package change. On macOS / Linux you
+cannot compile `Arcana.App`: say so in your summary — do not claim the WinUI build passed.
 
 ## 6. Reference
 

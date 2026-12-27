@@ -1,0 +1,13 @@
+<Project>
+  <!--
+    packages.lock.json records every NuGet package a project really uses, the indirect ones too.
+    The security scan (Safe Qube) reads it; without it the project's own packages are not checked.
+    `dotnet restore` rewrites the file when a version changes: commit it with the change.
+    RestoreLockedMode stays off, so an outdated file never fails a build.
+  -->
+  <PropertyGroup>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <!-- Lets macOS and Linux restore the Windows projects (Renovate updates the lock files there). -->
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+  </PropertyGroup>
+</Project>

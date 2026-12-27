@@ -7,6 +7,7 @@
 //   * `dir("${env.PROJECTS_DIR}/arcana-windows")` removed — multibranch uses workspace root
 //   * Architecture Qube runs on every branch/PR on the Linux `built-in` node (pinned image,
 //     tools/arch-qube.version); only Arch Qube Metrics is main-only
+//   * Safe Qube (security scan) runs there too (pinned image, tools/safe-qube.version)
 //   * Post-build messages include branch/PR context
 //
 // Requires a Jenkins agent labelled `windows` (WinUI 3 build needs MSBuild on Windows).
@@ -114,6 +115,64 @@ pipeline {
 
         }
       }
+
+        stage('Safe Qube') {
+            // safe-qube (jrjohn/arcana-safe-qube): secrets, dependency CVEs, container/IaC config and
+            // Arcana rules. BLOCKING MODE (P3): critical = build fails; below threshold only = UNSTABLE;
+            // the report is archived either way. Same DinD-safe shape as Architecture Qube below.
+            // Runs on the Linux `built-in` node (docker), never on the `windows` label agent (a laptop
+            // without docker).
+            agent { label 'built-in' }
+            steps {
+                withCredentials([usernamePassword(credentialsId: 'github-credentials', usernameVariable: 'SQ_GH_USER', passwordVariable: 'GITHUB_TOKEN')]) {
+                script {
+                    def sqRc = sh(returnStatus: true, script: """
+                        # Repo in the name: every repo builds a "main" branch on the same docker host.
+                        SQ="arcana-safe-qube-windows-\$(printf '%s' "\${BRANCH_NAME}-\${BUILD_NUMBER}" | tr -c 'A-Za-z0-9_.-' '-')"
+                        trap 'docker rm -fv "\$SQ" >/dev/null 2>&1 || true' EXIT
+                        docker rm -fv "\$SQ" 2>/dev/null || true
+                        # A scan that cannot start must not archive the previous build's report.
+                        rm -rf safe-qube-reports
+                        # Pinned in tools/safe-qube.version; NO :latest fallback (an unpinned image would
+                        # change the verdict without a commit here).
+                        SQ_IMG="arcana.boo/arcana/safe-qube:\$(tr -d '[:space:]' < tools/safe-qube.version)"
+                        docker image inspect "\$SQ_IMG" >/dev/null 2>&1 || docker pull -q "\$SQ_IMG" >/dev/null \\
+                            || { echo "\$SQ_IMG not pullable — NOT a pass"; exit 1; }
+                        docker create --name "\$SQ" -v /src -v /output "\$SQ_IMG" \\
+                            scan /src --framework windows --ci --format json,markdown,sarif,pr-comment -o /output >/dev/null
+                        tar --exclude=./.git --exclude='*/bin' --exclude='*/obj' --exclude=./TestResults \\
+                            --exclude=./test-results --exclude=./.scannerwork \\
+                            --exclude=./arch-qube-reports --exclude=./safe-qube-reports \\
+                            -C . -cf - . | docker cp - "\$SQ":/src
+                        set +e
+                        docker start -a "\$SQ"
+                        SQ_RC=\$?
+                        set -e
+                        mkdir -p safe-qube-reports
+                        docker cp "\$SQ":/output/. safe-qube-reports/ 2>/dev/null || true
+                        # PR builds: one summary comment on the PR (edited on each build). Token via env NAME only.
+                        if [ -n "\${CHANGE_ID:-}" ]; then
+                            SQ_REPO=\$(printf '%s' "\${CHANGE_URL:-}" | sed -E 's#https://github.com/([^/]+/[^/]+)/pull/.*#\\1#')
+                            docker run --rm -e GITHUB_TOKEN --volumes-from "\$SQ" "\$SQ_IMG" \\
+                                pr-comment /output/safe-qube-pr-comment.md --repo "\$SQ_REPO" --pr "\$CHANGE_ID" || true
+                        fi
+                        exit \$SQ_RC
+                    """)
+                    archiveArtifacts artifacts: 'safe-qube-reports/**', allowEmptyArchive: true
+                    // BLOCKING (P3): a critical finding, or a scan that could not run, fails the build;
+                    // below threshold without a critical is a warning (UNSTABLE). Exit codes: safe-qube 0.6.0.
+                    if (sqRc == 3) {
+                        // stage-only warning: a build marked UNSTABLE is reported to GitHub as a FAILED check
+                        catchError(buildResult: 'SUCCESS', stageResult: 'UNSTABLE') {
+                            error('safe-qube: below threshold (no critical) — see safe-qube-reports')
+                        }
+                    } else if (sqRc != 0) {
+                        error("safe-qube: critical finding or scan failure (exit ${sqRc}) — see safe-qube-reports")
+                    }
+                }
+                }
+            }
+        }
 
         stage('Architecture Qube') {
             // Blocking on EVERY branch and PR (was main-only + unpinned :latest): arch-qube exits
