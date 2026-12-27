@@ -1,4 +1,5 @@
 <Project>
+  <Import Project="../../Directory.Build.props" />
   <!-- Disable MRT/PRI generation BEFORE any targets are evaluated -->
   <PropertyGroup>
     <MrtCoreGeneratePriFileEnabled>false</MrtCoreGeneratePriFileEnabled>

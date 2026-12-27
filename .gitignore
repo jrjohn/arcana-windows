@@ -8,3 +8,6 @@ arch-qube-reports/
 safe-qube-reports/
 TestResults/
 test-results/
+# Built by plugins/<Module>/build.ps1
+plugins/*/package/
+plugins/*/*.zip

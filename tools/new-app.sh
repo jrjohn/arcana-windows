@@ -34,10 +34,6 @@ git -C "$ROOT" archive HEAD | tar -x -C "$DEST"
 SRC_SHA="$(git -C "$ROOT" rev-parse --short HEAD)"
 cd "$DEST"
 
-# Prebuilt plugin package (a DLL + zip built from the template) carries the template's assembly
-# name inside a binary; the product rebuilds it with plugins/FlowChartModule/build.ps1.
-rm -rf plugins/FlowChartModule/package plugins/FlowChartModule/*.zip
-
 # ---- Product identity. Every place the template name is load-bearing:
 #  1. Solution prefix `Arcana` = project / assembly names (Arcana.App.csproj …), RootNamespace and
 #     every `namespace Arcana.*` / `using Arcana.*`, XAML x:Class / using: namespaces, the sln.
