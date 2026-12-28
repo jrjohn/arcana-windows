@@ -125,7 +125,7 @@ pipeline {
             // task + quality gate via curl and exits non-zero if not OK (or if the
             // unit tests inside it failed).
             steps {
-                sh "SONAR_TOKEN=\${SONAR_TOKEN} SONAR_HOST_URL=http://sonarqube:9000/sonarqube SONAR_PROJECT_KEY=dotnet-app SONAR_PROJECT_NAME='Dotnet App' docker compose -f docker-compose.sonar.yml run --rm --build sonar"
+                sh "SONAR_HOST_URL=http://sonarqube:9000/sonarqube SONAR_PROJECT_KEY=dotnet-app SONAR_PROJECT_NAME='Dotnet App' docker compose -f docker-compose.sonar.yml run --rm --build sonar"
             }
         }
 
