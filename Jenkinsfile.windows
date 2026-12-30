@@ -130,6 +130,8 @@ pipeline {
                         # Repo in the name: every repo builds a "main" branch on the same docker host.
                         SQ="arcana-safe-qube-windows-\$(printf '%s' "\${BRANCH_NAME}-\${BUILD_NUMBER}" | tr -c 'A-Za-z0-9_.-' '-')"
                         trap 'docker rm -fv "\$SQ" >/dev/null 2>&1 || true' EXIT
+                        # sh skips the EXIT trap when Jenkins stops the step (abort, timeout): make TERM a normal exit
+                        trap 'exit 143' TERM INT HUP
                         docker rm -fv "\$SQ" 2>/dev/null || true
                         # A scan that cannot start must not archive the previous build's report.
                         rm -rf safe-qube-reports
@@ -187,7 +189,9 @@ pipeline {
                     # Branch in the name: BUILD_NUMBER restarts at 1 on every branch, so a static or
                     # number-only name lets two branches `docker rm -f` each other's container.
                     AQ="arcana-arch-qube-windows-$(printf '%s' "${BRANCH_NAME}-${BUILD_NUMBER}" | tr -c 'A-Za-z0-9_.-' '-')"
-                    docker rm -f "$AQ" 2>/dev/null || true
+                    trap 'docker rm -fv "$AQ" >/dev/null 2>&1 || true' EXIT
+                    trap 'exit 143' TERM INT HUP
+                    docker rm -fv "$AQ" 2>/dev/null || true
                     # Version pinned in tools/arch-qube.version (shared with tools/arch-check.sh).
                     # ghcr.io first (public, multi-arch), then arcana.boo. NO :latest fallback:
                     # an unpinned image changes the verdict without a commit in this repo.
@@ -210,7 +214,7 @@ pipeline {
                     AQ_RC=$?
                     rm -rf arch-qube-reports && mkdir -p arch-qube-reports
                     docker cp "$AQ":/output/. arch-qube-reports/ 2>/dev/null || true
-                    docker rm -f "$AQ" 2>/dev/null || true
+                    docker rm -fv "$AQ" 2>/dev/null || true
                     exit $AQ_RC
                 '''
             }

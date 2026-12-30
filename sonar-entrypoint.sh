@@ -8,12 +8,17 @@ export PATH="$PATH:$JAVA_HOME/bin:/root/.dotnet/tools"
 echo "JAVA_HOME=$JAVA_HOME"
 java -version
 
+# The scanner reads the token from the environment and curl from stdin: arguments are visible
+# to other processes on the host. Begin and end must get it the same way.
+SONARQUBE_SCANNER_PARAMS=$(printf '{"sonar.token":"%s"}' "${SONAR_TOKEN:?}")
+export SONARQUBE_SCANNER_PARAMS
+sonar_get() { printf 'user = "%s:"\n' "$SONAR_TOKEN" | curl -s -K - "${SONAR_HOST_URL:-http://sonarqube:9000/sonarqube}$1"; }
+
 echo "=== SonarQube Begin ==="
 dotnet sonarscanner begin \
   /k:"${SONAR_PROJECT_KEY:-dotnet-app}" \
   /n:"${SONAR_PROJECT_NAME:-Dotnet App}" \
   /d:sonar.host.url="${SONAR_HOST_URL:-http://sonarqube:9000/sonarqube}" \
-  /d:sonar.token="${SONAR_TOKEN}" \
   /d:sonar.exclusions="**/bin/**,**/obj/**,**/TestResults/**" \
   /d:sonar.coverage.exclusions="**/tests/**,**/Tests/**,**/PluginManagerService.cs,**/PluginManager.cs,**/PluginHealthMonitor.cs,**/DependencyInjection/**,**/Platform/NetworkMonitor.cs,**/IAuthenticationPlugin.cs,**/LazyContributionService.cs" \
   /d:sonar.cs.opencover.reportsPaths="/app/**/coverage.opencover.xml"
@@ -39,8 +44,7 @@ echo "=== Coverage files found ==="
 find /app -name "coverage.opencover.xml" 2>/dev/null || echo "No coverage files found"
 
 echo "=== SonarQube End ==="
-dotnet sonarscanner end \
-  /d:sonar.token="${SONAR_TOKEN}"
+dotnet sonarscanner end
 
 echo "=== Quality Gate check ==="
 RT=$(find /app -name report-task.txt 2>/dev/null | head -1)
@@ -53,7 +57,7 @@ echo "CE task id: $CE_TASK_ID"
 ANALYSIS_ID=""
 i=1
 while [ "$i" -le 60 ]; do
-  RESP=$(curl -s -u "${SONAR_TOKEN}:" "${SONAR_HOST_URL:-http://sonarqube:9000/sonarqube}/api/ce/task?id=${CE_TASK_ID}")
+  RESP=$(sonar_get "/api/ce/task?id=${CE_TASK_ID}")
   ST=$(echo "$RESP" | grep -o '"status":"[A-Z_]*"' | head -1 | cut -d'"' -f4)
   echo "  CE status: ${ST:-?} (try $i)"
   if [ "$ST" = "SUCCESS" ]; then
@@ -70,7 +74,7 @@ if [ -z "$ANALYSIS_ID" ]; then
   echo "CE task did not finish in time"
   exit 1
 fi
-GATE=$(curl -s -u "${SONAR_TOKEN}:" "${SONAR_HOST_URL:-http://sonarqube:9000/sonarqube}/api/qualitygates/project_status?analysisId=${ANALYSIS_ID}")
+GATE=$(sonar_get "/api/qualitygates/project_status?analysisId=${ANALYSIS_ID}")
 GST=$(echo "$GATE" | grep -o '"status":"[A-Z]*"' | head -1 | cut -d'"' -f4)
 echo "Quality gate: ${GST:-UNKNOWN}"
 if [ "$GST" != "OK" ]; then
