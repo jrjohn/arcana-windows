@@ -1087,7 +1087,7 @@ arcana-windows/                         # 125 C# source files, 8 projects
 ### Clone & Build
 
 ```bash
-git clone https://github.com/your-org/arcana-windows.git
+git clone https://github.com/jrjohn/arcana-windows.git
 cd arcana-windows
 dotnet restore
 dotnet build
