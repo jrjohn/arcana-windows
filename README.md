@@ -11,7 +11,7 @@ A **Local-First, Plugin-Everything** Windows desktop application built with WinU
 [![C#](.github/badges/c-14-0-239120-7f215189.svg)](https://docs.microsoft.com/dotnet/csharp/)
 [![Visual Studio](.github/badges/vs-2026-5c2d91-0e16ac15.svg)](https://visualstudio.microsoft.com/)
 [![License](.github/badges/license-mit-green-svg-8fe252f7.svg)](LICENSE)
-[![Tests](.github/badges/tests-1030-passing-brightgreen-5600a241.svg)]()
+[![Tests](.github/badges/tests-1054-passing-brightgreen-5600a241.svg)]()
 [![Architecture](.github/badges/architecture-a-brightgreen-a15b4b6d.svg)]()
 [![Grade](.github/badges/grade-9-0-10-blue-112c6174.svg)]()
 [![Production](.github/badges/production-ready-success-0b70fb69.svg)]()
@@ -114,7 +114,7 @@ A **Local-First, Plugin-Everything** Windows desktop application built with WinU
 
 ### Overall Grade: A (9.0/10) ⭐⭐⭐⭐⭐
 
-This codebase demonstrates exceptional software engineering practices with a sophisticated plugin system, innovative MVVM UDF pattern, type-safe navigation architecture, robust security implementation, and CRDT-based offline synchronization.
+This codebase demonstrates exceptional software engineering practices with a sophisticated plugin system, innovative MVVM UDF pattern, and a type-safe navigation architecture. It also contains a security library and a CRDT library that the application does not use yet.
 
 #### ✅ Key Implementation Highlights
 
@@ -124,7 +124,7 @@ This codebase demonstrates exceptional software engineering practices with a sop
 - ✅ **18 Plugin Types** with assembly isolation and lifecycle management
 - ✅ **Durable Local Database** - SQLite upgraded in place with EF Core migrations; start-up never deletes it
 - 🧪 **CRDT Sync Engine** with 5 conflict resolution strategies (Experimental: CRDT library + tests exist, not yet wired into a running sync service)
-- ✅ **Enterprise Security** - PBKDF2-SHA256, RBAC, audit logging
+- 🧪 **Enterprise Security** - PBKDF2-SHA256, RBAC, audit logging (Experimental: services + tests exist, but the application has no sign-in and calls none of them)
 - ✅ **xUnit Test Suite** with unit and integration tests across 5 test projects
 - ✅ **Modern Stack** - .NET 10.0, C# 14, WinUI 3, EF Core 10
 
@@ -135,13 +135,13 @@ This codebase demonstrates exceptional software engineering practices with a sop
 | Category | Score | Grade | Highlights |
 |----------|-------|-------|------------|
 | **Clean Architecture** | 9.0/10 | A | Excellent layer separation, no circular dependencies, interface-driven design |
-| **Plugin System** | 9.5/10 | A+ | 18 plugin types, assembly isolation, dependency resolution, rich context API |
+| **Plugin System** | 9.5/10 | A+ | 18 plugin types, assembly isolation, dependencies activated first, rich context API |
 | **MVVM Pattern** | 9.5/10 | A+ | UDF pattern (Input/Output/Effect), predictable state, testable actions |
 | **Navigation** | 9.0/10 | A | Type-safe NavGraph, plugin INavGraph abstraction, layered routing |
-| **Security** | 9.0/10 | A | PBKDF2-SHA256 (100k iterations), RBAC, account lockout, comprehensive audit logs |
+| **Security** | - | - | Not rated. Experimental: PBKDF2-SHA256, RBAC, account lockout and audit log services are tested but not used by the application |
 | **Sync Engine** | 9.0/10 | A | Vector clocks, LWW/MV registers, 5 conflict strategies, field-level merge |
-| **Data Patterns** | 9.0/10 | A | Repository + UoW, soft-delete, audit trails, query filters, sync marking |
-| **Testing** | 9.5/10 | A+ | 507 tests, xUnit + FluentAssertions, integration tests, comprehensive coverage |
+| **Data Patterns** | 9.0/10 | A | Repository, soft-delete, created/modified timestamps, query filters, sync marking |
+| **Testing** | 9.5/10 | A+ | 1054 tests, xUnit + FluentAssertions, unit and integration tests |
 | **Modern Stack** | 9.0/10 | A | .NET 10.0, C# 14, WinUI 3, EF Core 10, latest tooling |
 | **Resilience** | 8.5/10 | A- | Works on a local database without a network; data survives restarts and upgrades. Nothing is synchronized yet |
 | **Scalability** | 7.5/10 | B+ | Local-first architecture, sync server pending implementation |
@@ -202,7 +202,7 @@ Local Node                    Remote Node
         └──────────────┘
 ```
 
-#### 3. Security Architecture
+#### 3. Security Architecture (Experimental: services only, the application has no sign-in)
 
 ```
 Authentication Flow:
@@ -306,7 +306,7 @@ Authentication Flow:
                      ▼ │
 ┌──────────────────────────────────────────┐
 │              Data Layer                  │
-│      (Repository, UoW, CRDT Sync)        │
+│        (Repository, CRDT library)        │
 └──────────────────────────────────────────┘
 ```
 
@@ -320,13 +320,13 @@ Authentication Flow:
 | **MVVM UDF** | Input/Output/Effect pattern with EffectSubject | Predictable state, easy testing, clear data flow |
 | **Navigation** | Type-safe NavGraph with plugin INavGraph abstraction | No magic strings, IDE autocomplete, compile-time safety |
 | **Offline-First** | Local SQLite database, no server needed | Works without internet; synchronization is not implemented yet |
-| **Security** | PBKDF2-SHA256, RBAC, lockout, audit trails | Enterprise-grade authentication and authorization |
+| **Security** | Experimental: PBKDF2-SHA256, RBAC, lockout, audit log services | Ready for a future sign-in; not used by the application |
 | **Architecture** | Clean Architecture with strict boundaries | Maintainable, testable, scalable codebase |
 | **Type Safety** | C# 14 with nullable reference types | Reduced null-related bugs, better IDE support |
-| **Testing** | 507 tests with integration coverage | High confidence in refactoring, regression prevention |
+| **Testing** | 1054 unit and integration tests | High confidence in refactoring, regression prevention |
 | **Conflict Resolution** | 5 strategies including field-level merge (library only) | Ready for a future sync service; not used by the application |
 | **Modern UI** | WinUI 3 with 9 themes and i18n | Native Windows experience, customizable |
-| **Data Patterns** | Repository + UoW + soft-delete + audit | Consistent data access, full traceability |
+| **Data Patterns** | Repository + soft-delete + timestamps | Consistent data access |
 
 ---
 
@@ -356,8 +356,8 @@ Authentication Flow:
 | Navigation | ✅ Type-safe NavGraph | ❌ String-based routing |
 | Offline Support | ✅ Local database; 🧪 CRDT library not wired | ⚠️ Basic local storage |
 | Conflict Resolution | 🧪 5 strategies, library only | ❌ Last-write-wins only |
-| Security | ✅ PBKDF2 + RBAC + Audit | ⚠️ Basic auth |
-| Test Coverage | ✅ 507 tests | ⚠️ ~50-100 tests |
+| Security | 🧪 PBKDF2 + RBAC + Audit services, no sign-in | ⚠️ Basic auth |
+| Test Coverage | ✅ 1054 tests | ⚠️ ~50-100 tests |
 | Clean Architecture | ✅ Strict layers | ⚠️ Mixed concerns |
 | Modern Framework | ✅ .NET 10.0 | ⚠️ .NET 6-8 |
 
@@ -396,9 +396,8 @@ Authentication Flow:
 ```
 Architecture:  ████████████████████░░ 90%  (A)   Clean layers + MVVM UDF
 Navigation:    ████████████████████░░ 90%  (A)   Type-safe NavGraph
-Security:      ████████████████████░░ 90%  (A)   PBKDF2 + RBAC + Audit
 Extensibility: ███████████████████░░░ 95%  (A+)  18 Plugin Types
-Testing:       ███████████████████░░░ 95%  (A+)  507 Tests
+Testing:       ███████████████████░░░ 95%  (A+)  1054 Tests
 Scalability:   ███████████████░░░░░░░ 75%  (B+)  Local-first
 ─────────────────────────────────────────────────────────────────
 Overall:       ██████████████████░░░░ 90%  (A)
@@ -436,7 +435,7 @@ flowchart TB
 
     subgraph DataLayer["Data Layer (7 files)"]
         Repo[6 Repository Types<br/>Generic & Specialized]
-        UoW[Unit of Work<br/>Transaction Management]
+        UoW[Unit of Work<br/>Experimental: no caller yet]
         DbContext[AppDbContext<br/>13 DbSets]
     end
 
@@ -499,14 +498,15 @@ mindmap
         Plugin NavGraph
       8 Source Projects
       125 C# Source Files
-      Repository + UoW
+      Repository
+      Unit of Work (Experimental)
     Plugin System
       18 Plugin Types
       17 Plugin Interfaces
       12 Plugin Services
       Assembly Isolation
       Lifecycle Management
-      Dependency Resolution
+      Dependencies Activated First
       MessageBus & Events
       Shared State Store
       Declarative Manifest
@@ -515,9 +515,9 @@ mindmap
       Activation Events
       Contribution Validation
       5 Built-in Plugins
-    Security
+    Security (Experimental, no sign-in)
       PBKDF2-SHA256 Hashing
-      Token Authentication
+      Token Auth (Experimental)
       Role-Based Access
       Account Lockout
       Audit Logging
@@ -631,7 +631,6 @@ flowchart LR
     subgraph PluginHost["Plugin Host"]
         PM[Plugin Manager]
         PLC[Plugin Load Context]
-        DR[Dependency Resolver]
         MS[Manifest Service]
         AE[Activation Events]
     end
@@ -730,6 +729,9 @@ Plugins are loaded on-demand based on activation events:
 
 ## Security Architecture
 
+> **Experimental.** The services below are implemented, registered and tested, but the application has no sign-in screen
+> and nothing in it calls them: it starts without a user, and no action checks a permission.
+
 ```mermaid
 flowchart TB
     subgraph AuthFlow["Authentication Flow"]
@@ -803,13 +805,13 @@ flowchart TB
 
 | Feature | Implementation | Details |
 |---------|---------------|---------|
-| **Password Hashing** | PBKDF2-SHA256 | 100,000 iterations, 128-bit salt, 256-bit hash |
-| **Account Lockout** | After 5 attempts | 15-minute lockout duration |
-| **Token Auth** | HMAC-SHA256 | Configurable expiry, refresh token rotation |
-| **RBAC** | Role + Permission | User → Role → Permission hierarchy |
-| **Direct Permissions** | Grant/Deny | Per-user permission overrides |
-| **Audit Logging** | All auth events | Login, logout, password change, access denied |
-| **Password Rehash** | Automatic | Upgrades when algorithm parameters change |
+| **Password Hashing** | PBKDF2-SHA256 | Experimental: 100,000 iterations, 128-bit salt, 256-bit hash |
+| **Account Lockout** | After 5 attempts | Experimental: 15-minute lockout duration |
+| **Token Auth** | HMAC-SHA256 | Experimental: Configurable expiry, refresh token rotation |
+| **RBAC** | Role + Permission | Experimental: User → Role → Permission hierarchy |
+| **Direct Permissions** | Grant/Deny | Experimental: Per-user permission overrides |
+| **Audit Logging** | All auth events | Experimental: Login, logout, password change, access denied |
+| **Password Rehash** | Automatic | Experimental: Upgrades when algorithm parameters change |
 | **External Auth** | OAuth2/OIDC/LDAP/SAML | Experimental: `IAuthenticationPlugin` contract only, no provider shipped |
 | **Multi-Factor Auth** | TOTP/SMS/Email | Experimental: `IMfaPlugin` contract only, no provider shipped |
 
@@ -925,7 +927,7 @@ flowchart TB
         ProdRepo[ProductRepository]
     end
 
-    subgraph UnitOfWork["Unit of Work"]
+    subgraph UnitOfWork["Unit of Work (Experimental: no caller yet)"]
         IUoW[IUnitOfWork]
         UoW[UnitOfWork]
         Factory[UnitOfWorkFactory]
@@ -954,7 +956,7 @@ flowchart TB
     Factory --> UoW
     UoW --> Trans
 
-    UoW --> DbCtx
+    UoW -.-> DbCtx
     Repo --> DbCtx
     DbCtx --> DbSet
     DbSet --> Tracker
@@ -1046,11 +1048,12 @@ arcana-windows/                         # 125 C# source files, 8 projects
 │       │       └── locales/
 │       └── Services/                   # Platform services
 │
-└── tests/                              # 4 test projects, 507 tests
-    ├── Arcana.Domain.Tests/            # 12 tests
-    ├── Arcana.Data.Tests/              # 9 tests
+└── tests/                              # 5 test projects
+    ├── Arcana.Domain.Tests/            # 86 tests
+    ├── Arcana.Data.Tests/              # 12 tests
     ├── Arcana.Sync.Tests/              # 120 tests
-    └── Arcana.Plugins.Tests/           # 366 tests
+    ├── Arcana.Plugins.Tests/           # 560 tests
+    └── Arcana.Infrastructure.Tests/    # 276 tests
 ```
 
 ---
@@ -1108,13 +1111,13 @@ dotnet test tests/Arcana.Sync.Tests
 
 ### Test Coverage
 
-| Project | Tests | Coverage |
-|---------|-------|----------|
-| **Arcana.Domain.Tests** | 12 | Entity validation, domain services |
-| **Arcana.Data.Tests** | 9 | Repository, Unit of Work |
-| **Arcana.Sync.Tests** | 120 | CRDT, Vector Clock, Conflict Resolution |
-| **Arcana.Plugins.Tests** | 366 | Plugin system, validation, localization |
-| **Total** | **507** | **Comprehensive coverage** |
+| Project | Covers |
+|---------|--------|
+| **Arcana.Domain.Tests** | Entity validation, domain services |
+| **Arcana.Data.Tests** | Repository |
+| **Arcana.Infrastructure.Tests** | Start-up, database migration, services, security |
+| **Arcana.Sync.Tests** | CRDT, Vector Clock, Conflict Resolution |
+| **Arcana.Plugins.Tests** | Plugin system, validation, localization |
 
 #### Plugin Tests Breakdown
 
@@ -1345,6 +1348,8 @@ public class ReportPlugin : PluginBase
 
 ### Repository & Unit of Work
 
+> **Experimental.** `UnitOfWorkFactory` is registered, but the application saves through its repositories and never uses it.
+
 ```csharp
 // Transaction with Unit of Work
 using var uow = _unitOfWorkFactory.Create();
@@ -1395,7 +1400,6 @@ var result = resolver.Resolve(
 | **Product Management** | Product catalog with categories |
 | **Plugin Manager** | Install, activate, configure plugins |
 | **Settings** | Theme selection, language settings (the sync options are saved but nothing uses them yet) |
-| **User Management** | Users, roles, permissions |
 
 ---
 
@@ -1571,7 +1575,7 @@ dotnet ef migrations add <Name> --project src/Arcana.Data -o Local/Migrations
 - [x] Declarative plugin manifest - **Completed**
 - [x] Lazy plugin loading (Activation Events) - **Completed**
 - [x] Contribution validation - **Completed**
-- [x] Comprehensive test coverage (507 tests) - **Completed**
+- [x] Comprehensive test coverage (1054 tests) - **Completed**
 - [x] MVVM UDF Pattern (Input/Output/Effect) - **Completed**
 - [x] Type-safe NavGraph navigation - **Completed**
 - [x] Plugin NavGraph abstraction (INavGraph) - **Completed**
@@ -1773,8 +1777,8 @@ Validation errors throw `ContributionValidationException`, warnings are logged.
 |--------|-------|---------|
 | **Source Projects** | 8 | Core, Domain, Data, Sync, Plugins.Contracts, Plugins, Infrastructure, App |
 | **C# Source Files** | 125 | Across all source projects |
-| **Test Projects** | 4 | Domain, Data, Sync, Plugins |
-| **Total Tests** | 507 | Unit + Integration tests |
+| **Test Projects** | 5 | Domain, Data, Sync, Plugins, Infrastructure |
+| **Total Tests** | 1054 | Unit + integration tests |
 | **Plugin Types** | 18 | Menu, View, Module, Theme, Auth, Sync, etc. |
 | **Plugin Interfaces** | 17 | IPlugin, IAuthPlugin, IMfaPlugin, ICommandService, INavGraph, etc. |
 | **Plugin Services** | 12 | MessageBus, EventAggregator, ViewRegistry, NavGraph, etc. |

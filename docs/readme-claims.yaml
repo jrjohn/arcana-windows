@@ -67,70 +67,56 @@ claims:
       - tests/Arcana.Sync.Tests/Integration/SyncConflictResolutionIntegrationTests.cs
   - id: enterprise-security
     readme: "Enterprise Security"
-    wired:
-      - symbol: PasswordHasherImpl
-        from: src/Arcana.Infrastructure/DependencyInjection/ServiceCollectionExtensions.cs
-      - symbol: AuthorizationServiceImpl
-        from: src/Arcana.Infrastructure/DependencyInjection/ServiceCollectionExtensions.cs
-      - symbol: AuthServiceImpl
-        from: src/Arcana.Infrastructure/DependencyInjection/ServiceCollectionExtensions.cs
+    # Implemented and tested, but no screen or start-up code of Arcana.App calls it.
+    status: experimental
     tests:
       - tests/Arcana.Infrastructure.Tests/Security/PasswordHasherTests.cs
       - tests/Arcana.Infrastructure.Tests/Security/AuthorizationServiceTests.cs
   # --- Security Features table ------------------------------------------------------------
   - id: password-hashing
     readme: "Password Hashing"
-    wired:
-      - symbol: PasswordHasherImpl
-        from: src/Arcana.Infrastructure/DependencyInjection/ServiceCollectionExtensions.cs
+    # Implemented and tested, but no screen or start-up code of Arcana.App calls it.
+    status: experimental
     tests:
       - tests/Arcana.Infrastructure.Tests/Security/PasswordHasherTests.cs
   - id: account-lockout
     readme: "Account Lockout"
-    wired:
-      - symbol: AuthServiceImpl
-        from: src/Arcana.Infrastructure/DependencyInjection/ServiceCollectionExtensions.cs
+    # Implemented and tested, but no screen or start-up code of Arcana.App calls it.
+    status: experimental
     tests:
       - AuthenticateAsync_FiveWrongPasswords_ShouldLockAccount
       - AuthenticateAsync_ExpiredLock_ShouldSucceedWithCorrectPassword
   - id: token-auth
     readme: "Token Auth"
-    wired:
-      - symbol: TokenServiceImpl
-        from: src/Arcana.Infrastructure/DependencyInjection/ServiceCollectionExtensions.cs
+    # Implemented and tested, but no screen or start-up code of Arcana.App calls it.
+    status: experimental
     tests:
       - ValidateAccessToken_TamperedSignature_ShouldReturnInvalid
       - RefreshTokenAsync_ValidRefreshToken_ShouldSucceed
   - id: rbac
     readme: "RBAC"
-    wired:
-      - symbol: AuthorizationServiceImpl
-        from: src/Arcana.Infrastructure/DependencyInjection/ServiceCollectionExtensions.cs
-      - RolePermission
+    # Implemented and tested, but no screen or start-up code of Arcana.App calls it.
+    status: experimental
     tests:
       - AuthorizeAsync_UserHasPermission_ShouldReturnSuccess
       - AuthorizeAsync_UserLacksPermission_ShouldReturnFailure
   - id: direct-permissions
     readme: "Direct Permissions"
-    wired:
-      - symbol: UserPermission
-        from: src/Arcana.Data/Local/AppDbContext.cs
+    # Implemented and tested, but no screen or start-up code of Arcana.App calls it.
+    status: experimental
     tests:
       - GetUserPermissionsAsync_DirectUserPermission_Granted_IsIncluded
       - GetUserPermissionsAsync_DirectUserPermission_Revoked_IsExcluded
   - id: audit-logging
     readme: "Audit Logging"
-    wired:
-      - symbol: AuditLog
-        from: src/Arcana.Data/Local/AppDbContext.cs
-      - AuditEventType
+    # Implemented and tested, but no screen or start-up code of Arcana.App calls it.
+    status: experimental
     tests:
       - AuthenticateAsync_WrongPassword_ShouldWriteAuditLog
   - id: password-rehash
     readme: "Password Rehash"
-    wired:
-      - symbol: PasswordHasherImpl
-        from: src/Arcana.Infrastructure/DependencyInjection/ServiceCollectionExtensions.cs
+    # Implemented and tested, but no screen or start-up code of Arcana.App calls it.
+    status: experimental
     tests:
       - AuthenticateAsync_OutdatedHash_ShouldRehashPassword
       - NeedsRehash_ValidCurrentHash_ShouldReturnFalse
