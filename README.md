@@ -11,7 +11,7 @@ A **Local-First, Plugin-Everything** Windows desktop application built with WinU
 [![C#](.github/badges/c-14-0-239120-7f215189.svg)](https://docs.microsoft.com/dotnet/csharp/)
 [![Visual Studio](.github/badges/vs-2026-5c2d91-0e16ac15.svg)](https://visualstudio.microsoft.com/)
 [![License](.github/badges/license-mit-green-svg-8fe252f7.svg)](LICENSE)
-[![Tests](.github/badges/tests-1030-passing-brightgreen-5600a241.svg)]()
+[![Tests](.github/badges/tests-1054-passing-brightgreen-5600a241.svg)]()
 [![Architecture](.github/badges/architecture-a-brightgreen-a15b4b6d.svg)]()
 [![Grade](.github/badges/grade-9-0-10-blue-112c6174.svg)]()
 [![Production](.github/badges/production-ready-success-0b70fb69.svg)]()
@@ -141,7 +141,7 @@ This codebase demonstrates exceptional software engineering practices with a sop
 | **Security** | - | - | Not rated. Experimental: PBKDF2-SHA256, RBAC, account lockout and audit log services are tested but not used by the application |
 | **Sync Engine** | 9.0/10 | A | Vector clocks, LWW/MV registers, 5 conflict strategies, field-level merge |
 | **Data Patterns** | 9.0/10 | A | Repository, soft-delete, created/modified timestamps, query filters, sync marking |
-| **Testing** | 9.5/10 | A+ | 1030 tests, xUnit + FluentAssertions, unit and integration tests |
+| **Testing** | 9.5/10 | A+ | 1054 tests, xUnit + FluentAssertions, unit and integration tests |
 | **Modern Stack** | 9.0/10 | A | .NET 10.0, C# 14, WinUI 3, EF Core 10, latest tooling |
 | **Resilience** | 8.5/10 | A- | Works on a local database without a network; data survives restarts and upgrades. Nothing is synchronized yet |
 | **Scalability** | 7.5/10 | B+ | Local-first architecture, sync server pending implementation |
@@ -323,7 +323,7 @@ Authentication Flow:
 | **Security** | Experimental: PBKDF2-SHA256, RBAC, lockout, audit log services | Ready for a future sign-in; not used by the application |
 | **Architecture** | Clean Architecture with strict boundaries | Maintainable, testable, scalable codebase |
 | **Type Safety** | C# 14 with nullable reference types | Reduced null-related bugs, better IDE support |
-| **Testing** | 1030 unit and integration tests | High confidence in refactoring, regression prevention |
+| **Testing** | 1054 unit and integration tests | High confidence in refactoring, regression prevention |
 | **Conflict Resolution** | 5 strategies including field-level merge (library only) | Ready for a future sync service; not used by the application |
 | **Modern UI** | WinUI 3 with 9 themes and i18n | Native Windows experience, customizable |
 | **Data Patterns** | Repository + soft-delete + timestamps | Consistent data access |
@@ -357,7 +357,7 @@ Authentication Flow:
 | Offline Support | ✅ Local database; 🧪 CRDT library not wired | ⚠️ Basic local storage |
 | Conflict Resolution | 🧪 5 strategies, library only | ❌ Last-write-wins only |
 | Security | 🧪 PBKDF2 + RBAC + Audit services, no sign-in | ⚠️ Basic auth |
-| Test Coverage | ✅ 1030 tests | ⚠️ ~50-100 tests |
+| Test Coverage | ✅ 1054 tests | ⚠️ ~50-100 tests |
 | Clean Architecture | ✅ Strict layers | ⚠️ Mixed concerns |
 | Modern Framework | ✅ .NET 10.0 | ⚠️ .NET 6-8 |
 
@@ -397,7 +397,7 @@ Authentication Flow:
 Architecture:  ████████████████████░░ 90%  (A)   Clean layers + MVVM UDF
 Navigation:    ████████████████████░░ 90%  (A)   Type-safe NavGraph
 Extensibility: ███████████████████░░░ 95%  (A+)  18 Plugin Types
-Testing:       ███████████████████░░░ 95%  (A+)  1030 Tests
+Testing:       ███████████████████░░░ 95%  (A+)  1054 Tests
 Scalability:   ███████████████░░░░░░░ 75%  (B+)  Local-first
 ─────────────────────────────────────────────────────────────────
 Overall:       ██████████████████░░░░ 90%  (A)
@@ -1574,7 +1574,7 @@ dotnet ef migrations add <Name> --project src/Arcana.Data -o Local/Migrations
 - [x] Declarative plugin manifest - **Completed**
 - [x] Lazy plugin loading (Activation Events) - **Completed**
 - [x] Contribution validation - **Completed**
-- [x] Comprehensive test coverage (1030 tests) - **Completed**
+- [x] Comprehensive test coverage (1054 tests) - **Completed**
 - [x] MVVM UDF Pattern (Input/Output/Effect) - **Completed**
 - [x] Type-safe NavGraph navigation - **Completed**
 - [x] Plugin NavGraph abstraction (INavGraph) - **Completed**
@@ -1776,8 +1776,8 @@ Validation errors throw `ContributionValidationException`, warnings are logged.
 |--------|-------|---------|
 | **Source Projects** | 8 | Core, Domain, Data, Sync, Plugins.Contracts, Plugins, Infrastructure, App |
 | **C# Source Files** | 125 | Across all source projects |
-| **Test Projects** | 4 | Domain, Data, Sync, Plugins |
-| **Total Tests** | 1030 | Unit + integration tests |
+| **Test Projects** | 5 | Domain, Data, Sync, Plugins, Infrastructure |
+| **Total Tests** | 1054 | Unit + integration tests |
 | **Plugin Types** | 18 | Menu, View, Module, Theme, Auth, Sync, etc. |
 | **Plugin Interfaces** | 17 | IPlugin, IAuthPlugin, IMfaPlugin, ICommandService, INavGraph, etc. |
 | **Plugin Services** | 12 | MessageBus, EventAggregator, ViewRegistry, NavGraph, etc. |
