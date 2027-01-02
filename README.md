@@ -1049,10 +1049,11 @@ arcana-windows/                         # 125 C# source files, 8 projects
 │       └── Services/                   # Platform services
 │
 └── tests/                              # 5 test projects
-    ├── Arcana.Domain.Tests/            # 12 tests
-    ├── Arcana.Data.Tests/              # 9 tests
+    ├── Arcana.Domain.Tests/            # 86 tests
+    ├── Arcana.Data.Tests/              # 12 tests
     ├── Arcana.Sync.Tests/              # 120 tests
-    └── Arcana.Plugins.Tests/           # 366 tests
+    ├── Arcana.Plugins.Tests/           # 560 tests
+    └── Arcana.Infrastructure.Tests/    # 276 tests
 ```
 
 ---
